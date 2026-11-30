@@ -454,10 +454,6 @@ void drawChar2DPoly(long fpi, long x, long y)
 }
 #endif
 
-// Mediocre match, the code should work just the same but needs refining (90.76%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/FONT", FONT_DrawChar2D);
-#else
 void FONT_DrawChar2D(unsigned char c, long x, long y)
 {
     long w;
@@ -473,11 +469,11 @@ void FONT_DrawChar2D(unsigned char c, long x, long y)
     
     if (gameTrackerX.primPool->nextPrim <= (gameTrackerX.primPool->lastPrim - 12))
     {
-        i1 = FONT_Get2DImageIndex(c);
-        
-        i2 = (signed char)charMap[i1][1];
-        i3 = (signed char)charMap[i1][2];
-        i1 = (signed char)charMap[i1][0];
+        w = FONT_Get2DImageIndex(c); 
+
+        i1 = (signed char)charMap[w][0];
+        i2 = (signed char)charMap[w][1];
+        i3 = (signed char)charMap[w][2];
         
         if (i1 >= 0)
         {
@@ -544,15 +540,11 @@ void FONT_DrawChar2D(unsigned char c, long x, long y)
         }
 
         xoff = x + ((w - w2) / 2);
+        yoff = y;
 
-        if (c != 'A')
+        if (c == 'A')
         {
-            yoff = y;
-        }
-        else
-        {
-            yoff = 2; // splitting this assignment gets much closer to matching
-            yoff = y + yoff;
+            yoff = y + 2;
         }
 
         if (c == '\'')
@@ -568,15 +560,11 @@ void FONT_DrawChar2D(unsigned char c, long x, long y)
         if (i3 >= 0)
         {
             xoff = x + ((w - w3) / 2);
-            yoff = y + 1;
 
-            yoff -= h;
-
-            drawChar2DPoly(i3, xoff, yoff);
+            drawChar2DPoly(i3, xoff, y - (h - 1));
         }
     }
 }
-#endif
 
 // Weak match, code should be equivalent though (87.47%) 
 #ifndef NON_MATCHING

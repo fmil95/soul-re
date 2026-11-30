@@ -1447,9 +1447,6 @@ void ALUKA_PursueEntry(Instance *instance)
     mv->mode = 4;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/aluka/aluka", ALUKA_Pursue);
-#else
 void ALUKA_Pursue(Instance *instance) 
 {
     
@@ -1463,17 +1460,20 @@ void ALUKA_Pursue(Instance *instance)
     AlukaAttributes *attrs;
     MonsterIR *enemy;
 
-    mv = (MonsterVars *)instance->extraData;
-    ma = (MonsterAttributes *)instance->data;
-    enemy = mv->enemy;
-    attrs = (AlukaAttributes *)ma->tunData;
-    level = STREAM_GetLevelWithID(instance->currentStreamUnitID);
-    vars = (AlukaVars *)mv->extraVars;
-    
-    if (vars == NULL)
+    do // needed for match, maybe a macro in the original code
     {
-        return;
-    }
+        ma = (MonsterAttributes *)instance->data;
+        mv = (MonsterVars *)instance->extraData;
+        attrs = (AlukaAttributes *)ma->tunData;
+        enemy = mv->enemy;
+        level = STREAM_GetLevelWithID(instance->currentStreamUnitID);
+        vars = (AlukaVars *)mv->extraVars;
+
+        if (vars == NULL)
+        {
+            return;
+        }
+    } while (0);
         
     mv->auxFlags |= 0x20000000;
     
@@ -1589,7 +1589,6 @@ void ALUKA_Pursue(Instance *instance)
     MON_SwitchState(instance, 2);
     MON_DefaultQueueHandler(instance);
 }
-#endif
 
 void ALUKA_AttackEntry(Instance *instance)
 {

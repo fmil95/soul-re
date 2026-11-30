@@ -795,9 +795,9 @@ void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long da
         break;
     case 0x1000008:                                 
         if (strcmpi(((evMonsterHitObjectData *)data)->instance->object->name, (char *)D_88000060) == 0) {
+            SVector point;
             Position point1;
             Position point2;
-            SVector point;
 
             su = STREAM_GetStreamUnitWithID(instance->currentStreamUnitID);
             tempPos = &point2;
