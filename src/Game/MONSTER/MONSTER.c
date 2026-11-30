@@ -234,10 +234,6 @@ void MON_DeadEntry(Instance *instance)
     }
 }
 
-// Closest of matches! Only a single branch is different (99.99%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/MONSTER/MONSTER", MON_Dead);
-#else
 void MON_Dead(Instance *instance)
 {
     MonsterVars *mv;       
@@ -508,23 +504,26 @@ void MON_Dead(Instance *instance)
     {
         if (soul != NULL) 
         {
-            if (soul->flags2 & 0x8000000)
+            do // needed for match, maybe a macro in the original code
             {
-                MON_KillMonster(soul);
-                
-                if (INSTANCE_Query(soul, 1) & 0x1000)
+                if (soul->flags2 & 0x8000000)
                 {
-                    INSTANCE_Post(instance, 0x100000D, 1);
+                    MON_KillMonster(soul);
+
+                    if (INSTANCE_Query(soul, 1) & 0x1000)
+                    {
+                        INSTANCE_Post(instance, 0x100000D, 1);
+                    }
+                    else
+                    {
+                        INSTANCE_Post(instance, 0x100000D, 0);
+                    }
                 }
                 else
                 {
-                    INSTANCE_Post(instance, 0x100000D, 0);
+                    INSTANCE_Post(soul, 0x100000D, 0);
                 }
-            }
-            else
-            {
-                INSTANCE_Post(soul, 0x100000D, 0);
-            }
+            } while (0);
         }
         else
         {
@@ -532,7 +531,6 @@ void MON_Dead(Instance *instance)
         }
     }
 } 
-#endif
 
 void MON_MissileHitEntry(Instance *instance)
 {
@@ -3109,7 +3107,6 @@ void MONSTER_ProcessClosestVerts(Instance *instance, SVector *location, void (*p
     Vector locVec;
     long flag;
     Segment *seg; // not from decls.h
-    int z;        // not from decls.h
 
     model = instance->object->modelList[instance->currentModel];
     
@@ -3149,9 +3146,7 @@ void MONSTER_ProcessClosestVerts(Instance *instance, SVector *location, void (*p
                 
                 dist = (dist <= tmp) ? tmp : dist;
                 
-                z = modelVertex->vertex.z;
-                
-                tmp  = z;
+                tmp  = modelVertex->vertex.z;
                 tmp -= locVec.z;
                 
                 tmp = abs(tmp);

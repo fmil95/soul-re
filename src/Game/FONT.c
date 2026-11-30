@@ -529,35 +529,39 @@ void FONT_DrawChar2D(unsigned char c, long x, long y)
         {
             xoff = x + ((w - w1) / 2);
             yoff = y;
-            
+
             drawChar2DPoly(i1, xoff, yoff);
         }
-        
+
         xoff = x + ((w - w2) / 2);
-        yoff = y;
-        
-        if (c == 'A')
+
+        if (c != 'A')
         {
-            yoff = y + 2;
+            yoff = y;
         }
-        
+        else
+        {
+            yoff = 2; // splitting this assignment gets much closer to matching
+            yoff = y + yoff;
+        }
+
         if (c == '\'')
         {
             y += 3;
         }
-        
+
         if (i2 >= 0)
         {
             drawChar2DPoly(i2, xoff, yoff);
         }
-        
+
         if (i3 >= 0)
         {
             xoff = x + ((w - w3) / 2);
             yoff = y + 1;
-            
+
             yoff -= h;
-            
+
             drawChar2DPoly(i3, xoff, yoff);
         }
     }

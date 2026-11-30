@@ -1949,9 +1949,6 @@ void ALUKA_Idle(Instance *instance)
     ALUKA_SwimToDestination(instance);
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/aluka/aluka", ALUKA_LandInWaterEntry);
-#else
 void ALUKA_LandInWaterEntry(Instance *instance)
 {
     MonsterVars *mv; // not from debug symbols
@@ -1987,12 +1984,14 @@ void ALUKA_LandInWaterEntry(Instance *instance)
 
         if (pitch < 2049)
         {
-            vars->pitch_speed = pitch / 10;
+            pitch /= 10;
         }
         else
         {
-            vars->pitch_speed = (pitch - 4096) / 10;
+            pitch = (pitch - 4096) / 10;
         }
+
+        vars->pitch_speed = pitch;
 
         ALUKA_EnableControllers(instance);
 
@@ -2004,7 +2003,6 @@ void ALUKA_LandInWaterEntry(Instance *instance)
         mv->mvFlags |= 0x800;
     }
 }
-#endif
 
 void ALUKA_LandInWater(Instance *instance)
 {

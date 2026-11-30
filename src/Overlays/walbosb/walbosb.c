@@ -309,9 +309,6 @@ int WALBOSB_AbortedAttacks(Instance *instance)
     return numAborted;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/walbosb/walbosb", WALBOSB_ShouldIAttack);
-#else
 int WALBOSB_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
 {
     MonsterAttributes *ma; // not from debug symbols
@@ -322,6 +319,8 @@ int WALBOSB_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
     long mode; // not from debug symbols
     int delta; // not from debug symbols
     int result; // not from debug symbols
+    int plusDelta; // not from debug symbols
+    int minusDelta; // not from debug symbols
 
     ma = (MonsterAttributes *)instance->data;
     mv = (MonsterVars *)instance->extraData;
@@ -330,59 +329,58 @@ int WALBOSB_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
     attackee = (Instance *)INSTANCE_Query(enemy->instance, queryPlayerAutoFaceInstance);
     mode = INSTANCE_Query(enemy->instance, queryMode);
 
-    if (attrs != NULL)
+    if (attrs == NULL)
     {
-        if ((attackee != NULL) && (attackee != instance) && (mode & 0x2000000))
-        {
-            result = 0;
-        }
-        else if (attack == -1)
-        {
-            result = 0;
-        }
-        else if (WALBOSB_OtherAttackingLegs(instance) != 0)
+        result = 0;
+    }
+    else if ((attackee != NULL) && (attackee != instance) && (mode & 0x2000000))
+    {
+        result = 0;
+    }
+    else if (attack == -1)
+    {
+        result = 0;
+    }
+    else if (WALBOSB_OtherAttackingLegs(instance) != 0)
+    {
+        result = 0;
+    }
+    else
+    {
+        attackAttrs = &ma->attackAttributesList[(signed char)mv->subAttr->combatAttributes->attackList[attack]];
+
+        mv->attackType = attackAttrs;
+
+        if (MON_CheckConditions(instance, enemy, attackAttrs->attackProbability) == 0)
         {
             result = 0;
         }
         else
         {
-            attackAttrs = &ma->attackAttributesList[(signed char)mv->subAttr->combatAttributes->attackList[attack]];
+            delta = enemy->distance - attackAttrs->attackRange;
 
-            mv->attackType = attackAttrs;
+            plusDelta  = attrs->attackDeltas[attack].plusDelta;
+            minusDelta = attrs->attackDeltas[attack].minusDelta;
 
-            if (MON_CheckConditions(instance, enemy, attackAttrs->attackProbability) == 0)
+            if (plusDelta < delta)
             {
-                result = 0;
+                result = 5;
+            }
+            else if (delta < minusDelta)
+            {
+                result = 4;
             }
             else
             {
-                delta = enemy->distance - attackAttrs->attackRange;
+                result = 1;
 
-                if (attrs->attackDeltas[attack].plusDelta < delta)
-                {
-                    result = 5;
-                }
-                else if (delta < attrs->attackDeltas[attack].minusDelta)
-                {
-                    result = 4;
-                }
-                else
-                {
-                    result = 1;
-
-                    enemy->mirConditions = 0;
-                }
+                enemy->mirConditions = 0;
             }
         }
-    }
-    else
-    {
-        result = 0;
     }
 
     return result;
 }
-#endif
 
 int WALBOSB_ChooseAttack(Instance *instance, MonsterIR *enemy)
 {

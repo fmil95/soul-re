@@ -270,6 +270,8 @@ INCLUDE_ASM("asm/nonmatchings/Overlays/wallcr/wallcr", WALLCR_FollowWall);
 #else
 int WALLCR_FollowWall(Instance *instance)
 {
+    WallcrVars *vars = (WallcrVars *)((MonsterVars *)instance->extraData)->extraVars; // not from debug symbols
+    Level *level = STREAM_GetLevelWithID(instance->currentStreamUnitID); // not from debug symbols
     SVECTOR testPos[3] = {{0, 0, 0, 0}, {0, 250, 250, 0}, {0, 250, -250, 0}};
     MATRIX mat;
     TFace *res[2];
@@ -284,19 +286,14 @@ int WALLCR_FollowWall(Instance *instance)
     SVECTOR oldVector;
     SVECTOR vec; // not from debug symbols
     Position zero;
-    WallcrVars *vars; // not from debug symbols
-    Level *level; // not from debug symbols
     int i; // not from debug symbols
     int n; // not from debug symbols
     int total; // not from debug symbols
-    short flex; // not from debug symbols
-    short roll; // not from debug symbols
+    int flex; // not from debug symbols
+    int upsideDown; // not from debug symbols
+    int roll; // not from debug symbols
 
     flex = 0;
-
-    vars = (WallcrVars *)((MonsterVars *)instance->extraData)->extraVars;
-
-    level = STREAM_GetLevelWithID(instance->currentStreamUnitID);
 
     memset(&zero, 0, sizeof(Position));
 
@@ -346,14 +343,17 @@ int WALLCR_FollowWall(Instance *instance)
         }
     }
 
+    if (n == 0)
+    {
+        return 0;
+    }
+
     switch (n)
     {
-    case 0:
-        return 0;
     case 1:
         flex = 0;
 
-        tempn = hitNorm[0];
+        COPY_SVEC(Normal, &tempn, Normal, &hitNorm[0]);
         break;
     case 2:
         newVector.x = instance->position.x - hitPos[0].x;
@@ -402,7 +402,7 @@ int WALLCR_FollowWall(Instance *instance)
 
         MATH3D_Normalize(&tempn);
 
-        flex = MATH3D_AngleBetweenVectors((SVector *)&tempn, (dist[0] >= dist[1]) ? (SVector *)&hitNorm[0] : (SVector *)&hitNorm[1]);
+        flex = MATH3D_AngleBetweenVectors((SVector *)&tempn, (SVector *)&hitNorm[(dist[0] < dist[1]) ? 1 : 0]);
         break;
     }
 
@@ -412,49 +412,49 @@ int WALLCR_FollowWall(Instance *instance)
 
     res[0] = (TFace *)WALLCR_CollideFace(level, &instance->position, &newVector, &newVector, NULL);
 
-    if (res[0] == NULL)
+    if (res[0] != NULL)
     {
-        return 0;
+        instance->position.x = newVector.x + ((tempn.x * 75) >> 11);
+        instance->position.y = newVector.y + ((tempn.y * 75) >> 11);
+        instance->position.z = newVector.z + ((tempn.z * 75) >> 11);
+
+        MATH3D_RotationFromPosToPos(&zero, (Position *)&tempn, &rot);
+
+        upsideDown = (instance->rotation.y == -1024) && (instance->rotation.z == -1024);
+
+        if ((upsideDown == 0) ? (rot.x >= 1024) : (rot.x < 1024))
+        {
+            oldVector.vx = 0;
+            oldVector.vy = -4096;
+            oldVector.vz = 0;
+
+            ApplyMatrixSV(&mat, &oldVector, &vec);
+
+            roll = vars->roll + (MATH3D_AngleFromPosToPos(&zero, (Position *)&vec) - rot.z);
+
+            temp.z = 0;
+            temp.x = 0;
+            temp.y = roll;
+
+            G2Anim_SetController_Vector(&instance->anim, 0, 14, (G2SVector3 *)&temp);
+
+            vars->roll = roll;
+        }
+
+        WALLCR_SetFlex(instance, flex);
+
+        instance->oldTFace = instance->tface;
+        instance->tfaceLevel = level;
+        instance->tface = res[0];
+
+        COPY_SVEC(Rotation, &instance->rotation, Rotation, &rot);
+
+        MATH3D_ZYXtoXYZ(&instance->rotation);
+
+        return 1;
     }
 
-    instance->position.x = newVector.x + ((tempn.x * 75) >> 11);
-    instance->position.y = newVector.y + ((tempn.y * 75) >> 11);
-    instance->position.z = newVector.z + ((tempn.z * 75) >> 11);
-
-    MATH3D_RotationFromPosToPos(&zero, (Position *)&tempn, &rot);
-
-    if (((instance->rotation.y == -1024) && (instance->rotation.z == -1024)) ? (rot.x < 1024) : (rot.x >= 1024))
-    {
-        oldVector.vx = 0;
-        oldVector.vy = -4096;
-        oldVector.vz = 0;
-
-        ApplyMatrixSV(&mat, &oldVector, &vec);
-
-        roll = vars->roll + (MATH3D_AngleFromPosToPos(&zero, (Position *)&vec) - rot.z);
-
-        temp.z = 0;
-        temp.x = 0;
-        temp.y = roll;
-
-        G2Anim_SetController_Vector(&instance->anim, 0, 14, (G2SVector3 *)&temp);
-
-        vars->roll = roll;
-    }
-
-    WALLCR_SetFlex(instance, flex);
-
-    instance->oldTFace = instance->tface;
-    instance->tfaceLevel = level;
-    instance->tface = res[0];
-
-    instance->rotation.x = rot.x;
-    instance->rotation.y = rot.y;
-    instance->rotation.z = rot.z;
-
-    MATH3D_ZYXtoXYZ(&instance->rotation);
-
-    return 1;
+    return 0;
 }
 #endif
 
@@ -526,9 +526,6 @@ void WALLCR_ApplySpin(Instance *instance, int timeMult)
     instance->rotation.z += (vars->yaw_speed * timeMult) / 4096;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/wallcr/wallcr", WALLCR_AttachEntry);
-#else
 void WALLCR_AttachEntry(Instance *instance, Position *point, Normal *norm)
 {
     Position zero;
@@ -536,6 +533,7 @@ void WALLCR_AttachEntry(Instance *instance, Position *point, Normal *norm)
     MonsterVars *mv; // not from debug symbols
     WallcrVars *vars; // not from debug symbols
     int angle; // not from debug symbols
+    short speed; // not from debug symbols
 
     mv = (MonsterVars *)instance->extraData;
 
@@ -553,12 +551,14 @@ void WALLCR_AttachEntry(Instance *instance, Position *point, Normal *norm)
 
             if (angle < 2049)
             {
-                vars->yaw_speed = angle / 13;
+                speed = angle / 13;
             }
             else
             {
-                vars->yaw_speed = (angle - 4096) / 13;
+                speed = (angle - 4096) / 13;
             }
+
+            vars->yaw_speed = speed;
 
             vars->roll_speed = 0;
             vars->correct_roll_speed = 0;
@@ -568,19 +568,22 @@ void WALLCR_AttachEntry(Instance *instance, Position *point, Normal *norm)
 
             if (angle < 2049)
             {
-                vars->pitch_speed = angle / 13;
+                speed = angle / 13;
             }
             else
             {
-                vars->pitch_speed = (angle - 4096) / 13;
+                speed = (angle - 4096) / 13;
             }
+
+            vars->pitch_speed = speed;
 
             vars->time = MON_GetTime(instance);
 
             instance->xVel = ((point->x + ((norm->x * 75) >> 11)) - instance->position.x) / 13;
-            instance->zVel = 42;
-            instance->zAccl = -3;
             instance->yVel = ((point->y + ((norm->y * 75) >> 11)) - instance->position.y) / 13;
+            instance->zVel = 42;
+
+            instance->zAccl = -3;
 
             mv->mvFlags |= 0x800;
             mv->auxFlags |= 0x3;
@@ -593,7 +596,6 @@ void WALLCR_AttachEntry(Instance *instance, Position *point, Normal *norm)
         }
     }
 }
-#endif
 
 void WALLCR_Attach(Instance *instance)
 {
@@ -662,9 +664,6 @@ void WALLCR_Attach(Instance *instance)
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/wallcr/wallcr", WALLCR_DetachEntry);
-#else
 void WALLCR_DetachEntry(Instance *instance, Position *position)
 {
     MATRIX mat;
@@ -673,6 +672,9 @@ void WALLCR_DetachEntry(Instance *instance, Position *position)
     MonsterVars *mv; // not from debug symbols
     WallcrVars *vars; // not from debug symbols
     int angle; // not from debug symbols
+    short speed; // not from debug symbols
+    short speed2; // not from debug symbols
+    int speed3; // not from debug symbols
 
     mv = (MonsterVars *)instance->extraData;
     vars = (WallcrVars *)mv->extraVars;
@@ -708,32 +710,40 @@ void WALLCR_DetachEntry(Instance *instance, Position *position)
 
         if (angle < 2049)
         {
-            vars->pitch_speed = angle / 15;
+            speed = angle / 15;
         }
         else
         {
-            vars->pitch_speed = (angle - 4096) / 15;
+            speed = (angle - 4096) / 15;
         }
+
+        vars->pitch_speed = speed;
 
         angle = -vars->roll & 0xFFF;
 
         if (angle < 2049)
         {
-            vars->roll_speed = angle / 15;
+            speed2 = angle / 15;
         }
         else
         {
-            vars->roll_speed = (angle - 4096) / 15;
+            speed2 = (angle - 4096) / 15;
         }
+
+        vars->roll_speed = speed2;
 
         angle = -instance->rotation.y & 0xFFF;
 
-        if (angle > 2048)
+        if (angle < 2049)
         {
-            angle -= 4096;
+            speed3 = angle / 15;
+        }
+        else
+        {
+            speed3 = (angle - 4096) / 15;
         }
 
-        vars->correct_roll_speed = angle / 15;
+        vars->correct_roll_speed = speed3;
 
         vars->time = MON_GetTime(instance);
 
@@ -751,7 +761,6 @@ void WALLCR_DetachEntry(Instance *instance, Position *position)
         }
     }
 }
-#endif
 
 void WALLCR_Detach(Instance *instance)
 {

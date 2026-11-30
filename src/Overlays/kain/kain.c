@@ -1013,7 +1013,8 @@ void KAIN_CombatEntry(Instance *instance)
     MonsterAttributes *ma; // not from debug symbols
     KainVars *vars; // not from debug symbols
     KainAttributes *attrs; // not from debug symbols
-    int index; // not from debug symbols
+    short numHits; // not from debug symbols
+    int maxHits; // not from debug symbols
     int timeToBolt; // not from debug symbols
 
     mv = (MonsterVars *)instance->extraData;
@@ -1029,9 +1030,17 @@ void KAIN_CombatEntry(Instance *instance)
             return;
         }
 
-        index = (mv->auxFlags & 0x10) ? vars->numHits : vars->numHits + attrs->maxHits;
+        numHits = vars->numHits;
+        maxHits = attrs->maxHits;
 
-        timeToBolt = attrs->timeToBolt[index] * 33;
+        if (!(mv->auxFlags & 0x10))
+        {
+            timeToBolt = attrs->timeToBolt[numHits + maxHits] * 33;
+        }
+        else
+        {
+            timeToBolt = attrs->timeToBolt[numHits] * 33;
+        }
 
         vars->timer = MON_GetTime(instance) + timeToBolt;
 

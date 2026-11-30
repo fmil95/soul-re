@@ -79,14 +79,12 @@ void FX_StartInstanceBurrow(Instance *instance, Level *level, TFace *tface)
     instance->halvePlane.flags = 1;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/walboss/walboss", WALBOSS_SetSegmentYaw);
-#else
 void WALBOSS_SetSegmentYaw(Instance *instance, int yaw)
 {
     G2SVector3 extraRot;
     WalbossVars *vars; // not from debug symbols
     WalbossAttributes *attrs; // not from debug symbols
+    int temp; // not from debug symbols
 
     vars = (WalbossVars *)((MonsterVars *)instance->extraData)->extraVars;
     attrs = (WalbossAttributes *)((MonsterAttributes *)instance->data)->tunData;
@@ -102,17 +100,18 @@ void WALBOSS_SetSegmentYaw(Instance *instance, int yaw)
 
         if (yaw < 2049)
         {
-            extraRot.z = ((yaw * 600) >> 10) & 0xFFF;
+            temp = yaw * 600;
         }
         else
         {
-            extraRot.z = (((yaw - 4096) * 600) >> 10) & 0xFFF;
+            temp = (yaw - 4096) * 600;
         }
+
+        extraRot.z = (temp >> 10) & 0xFFF;
 
         G2Anim_SetController_Vector(&instance->anim, attrs->segmentForBodyTwist, 14, &extraRot);
     }
 }
-#endif
 
 void WALBOSS_InterpSegmentYaw(Instance *instance, int yaw)
 {
@@ -164,9 +163,9 @@ INCLUDE_ASM("asm/nonmatchings/Overlays/walboss/walboss", WALBOSS_ChooseAttack);
 int WALBOSS_ChooseAttack(Instance *instance, MonsterIR *enemy)
 {
     int shortestDist; // not from debug symbols
-    short attackIndex; // not from debug symbols
-    short i; // not from debug symbols
-    short numAttacks; // not from debug symbols
+    int attackIndex; // not from debug symbols
+    int i; // not from debug symbols
+    int numAttacks; // not from debug symbols
     int distance; // not from debug symbols
     int angle; // not from debug symbols
     int attackDist; // not from debug symbols
@@ -239,9 +238,6 @@ int WALBOSS_ChooseAttack(Instance *instance, MonsterIR *enemy)
 }
 #endif
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/walboss/walboss", WALBOSS_ShouldIAttack);
-#else
 int WALBOSS_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
 {
     MonsterAttributes *ma; // not from debug symbols
@@ -252,6 +248,8 @@ int WALBOSS_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
     long mode; // not from debug symbols
     int delta; // not from debug symbols
     int result; // not from debug symbols
+    int plusDelta; // not from debug symbols
+    int minusDelta; // not from debug symbols
 
     ma = (MonsterAttributes *)instance->data;
     mv = (MonsterVars *)instance->extraData;
@@ -276,13 +274,16 @@ int WALBOSS_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
     {
         delta = enemy->distance - attackAttrs->attackRange;
 
+        plusDelta  = attrs->attackDeltas[attack].plusDelta;
+        minusDelta = attrs->attackDeltas[attack].minusDelta;
+
         mv->attackType = attackAttrs;
 
-        if (attrs->attackDeltas[attack].plusDelta < delta)
+        if (plusDelta < delta)
         {
             result = 5;
         }
-        else if (delta < attrs->attackDeltas[attack].minusDelta)
+        else if (delta < minusDelta)
         {
             result = 4;
         }
@@ -296,7 +297,6 @@ int WALBOSS_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
 
     return result;
 }
-#endif
 
 void WALBOSS_MessageToLegs(int message)
 {
@@ -599,9 +599,6 @@ void WALBOSS_HitByEgg(Instance *instance)
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/walboss/walboss", WALBOSS_HandleThorn);
-#else
 void WALBOSS_HandleThorn(Instance *instance)
 {
     MonsterVars *mv; // not from debug symbols
@@ -626,31 +623,22 @@ void WALBOSS_HandleThorn(Instance *instance)
             level = STREAM_GetLevelWithID(instance->currentStreamUnitID);
             playerLevel = STREAM_GetLevelWithID(player->currentStreamUnitID);
 
-            if ((player->tface != NULL) && (level == playerLevel) && (player->tface->textoff != 0xFFFF))
+            if ((player->tface == NULL) || (level != playerLevel) || (player->tface->textoff == 0xFFFF) || !(((TextureFT3 *)((char *)level->terrain->StartTextureList + player->tface->textoff))->attr & 0x100))
             {
-                if (!(((TextureFT3 *)((char *)level->terrain->StartTextureList + player->tface->textoff))->attr & 0x100))
-                {
-                    goto prep;
-                }
-
-                if (MON_GetTime(instance) >= (unsigned long)vars->thornTimer)
-                {
-                    thorn->tface = player->tface;
-                    thorn->tfaceLevel = player->tfaceLevel;
-                    thorn->bspTree = player->bspTree;
-                    thorn->currentStreamUnitID = player->currentStreamUnitID;
-
-                    COPY_SVEC(Position, &vars->thornTarget, Position, &gameTrackerX.playerInstance->position);
-
-                    vars->thornState++;
-
-                    vars->thornTimer = MON_GetTime(instance) + (attrs->timeToThornPoke * 33);
-                }
-            }
-            else
-            {
-            prep:
                 vars->thornTimer = MON_GetTime(instance) + (attrs->timeToThornPrep * 33);
+            }
+            else if (MON_GetTime(instance) >= (unsigned long)vars->thornTimer)
+            {
+                thorn->tface = player->tface;
+                thorn->tfaceLevel = player->tfaceLevel;
+                thorn->bspTree = player->bspTree;
+                thorn->currentStreamUnitID = player->currentStreamUnitID;
+
+                COPY_SVEC(Position, &vars->thornTarget, Position, &gameTrackerX.playerInstance->position);
+
+                vars->thornState++;
+
+                vars->thornTimer = MON_GetTime(instance) + (attrs->timeToThornPoke * 33);
             }
 
             break;
@@ -697,7 +685,6 @@ void WALBOSS_HandleThorn(Instance *instance)
         }
     }
 }
-#endif
 
 void WALBOSS_Collide(Instance *instance, GameTracker *gameTracker)
 {
@@ -1209,9 +1196,6 @@ void WALBOSS_CombatEntry(Instance *instance)
     MON_CombatEntry(instance);
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/walboss/walboss", WALBOSS_Combat);
-#else
 void WALBOSS_Combat(Instance *instance)
 {
     MonsterVars *mv; // not from debug symbols
@@ -1223,7 +1207,11 @@ void WALBOSS_Combat(Instance *instance)
 
     if (mv->extraVars != NULL)
     {
-        if (!(mv->mvFlags & 0x4) && (enemy != NULL))
+        if ((mv->mvFlags & 0x4) || (enemy == NULL))
+        {
+            MON_SwitchState(instance, MONSTER_STATE_IDLE);
+        }
+        else
         {
             combat = mv->subAttr->combatAttributes;
 
@@ -1246,15 +1234,10 @@ void WALBOSS_Combat(Instance *instance)
                 MON_SwitchState(instance, MONSTER_STATE_IDLE);
             }
         }
-        else
-        {
-            MON_SwitchState(instance, MONSTER_STATE_IDLE);
-        }
 
         MON_IdleQueueHandler(instance);
     }
 }
-#endif
 
 void WALBOSS_AttackEntry(Instance *instance)
 {

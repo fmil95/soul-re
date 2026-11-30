@@ -325,13 +325,11 @@ uintptr_t ALUKABSS_Query(Instance *instance, unsigned long query)
     return 0;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/alukabss/alukabss", ALUKABSS_Message);
-#else
 void ALUKABSS_Message(Instance *instance, unsigned long message, unsigned long data)
 {
     MonsterVars *mv; // not from debug symbols
     AlukabssVars *vars; // not from debug symbols
+    evMonsterHitData *hitData; // not from debug symbols
 
     mv = (MonsterVars *)instance->extraData;
     vars = (AlukabssVars *)mv->extraVars;
@@ -341,11 +339,13 @@ void ALUKABSS_Message(Instance *instance, unsigned long message, unsigned long d
         MonsterMessage(instance, message, data);
     }
 
+    hitData = (evMonsterHitData *)data;
+
     switch (message)
     {
     case 0x100001F:
     case 0x1000021:
-        ((evMonsterHitData *)data)->power = 4096;
+        hitData->power = 4096;
         break;
     case 0x1000000:
         if ((INSTANCE_Query(((evMonsterHitData *)data)->sender, queryWhatAmI) == 0x20) && (MON_GetTime(instance) >= (unsigned long)vars->laugh_timer))
@@ -372,7 +372,7 @@ void ALUKABSS_Message(Instance *instance, unsigned long message, unsigned long d
 
         return;
     case 0x1000017:
-        if (data == 0)
+        if (hitData == NULL)
         {
             mv->damageType = 0x20;
 
@@ -382,9 +382,8 @@ void ALUKABSS_Message(Instance *instance, unsigned long message, unsigned long d
         break;
     }
 
-    MonsterMessage(instance, message, data);
+    MonsterMessage(instance, message, (unsigned long)hitData);
 }
-#endif
 
 void ALUKABSS_Init(Instance *instance)
 {

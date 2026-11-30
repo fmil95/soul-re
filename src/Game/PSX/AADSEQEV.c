@@ -546,10 +546,11 @@ void aadUpdateSlotVolPan(AadSequenceSlot *slot)
     }
 }
 
-// Near match, but has regalloc (99.35%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/PSX/AADSEQEV", aadUpdateChannelPitchBend);
-#else
+// tentative definitions below, so maspsx emits $gp-relative accesses to these AADVOICE tables 
+unsigned short aadPitchTable[85];
+unsigned long aadStepsPerCent[85];
+short aadStepsPerSemitone[85];
+
 void aadUpdateChannelPitchBend(AadSequenceSlot *slot, int channel)
 {
     AadSynthVoice *voice;
@@ -569,7 +570,8 @@ void aadUpdateChannelPitchBend(AadSequenceSlot *slot, int channel)
 
         if ((voice->voiceID == (slot->slotID | channel)) && (voice->toneAtr->pitchBendMax != 0))
         {
-            finePitch = pitchWheelPos / (8192 / voice->toneAtr->pitchBendMax);
+            tmp = pitchWheelPos / (8192 / voice->toneAtr->pitchBendMax);
+            finePitch = tmp;
 
             tmp = voice->toneAtr->centerNote - 60;
 
@@ -584,7 +586,9 @@ void aadUpdateChannelPitchBend(AadSequenceSlot *slot, int channel)
             if (voice->toneAtr->centerFine & 0x80)
             {
                 newPitch  = aadPitchTable[pitchIndex];
-                finePitch = 256 - voice->toneAtr->centerFine;
+                
+                finePitch = 256;
+                finePitch -= voice->toneAtr->centerFine;
 
                 tmp = aadStepsPerCent[pitchIndex] * 100;
 
@@ -604,7 +608,6 @@ void aadUpdateChannelPitchBend(AadSequenceSlot *slot, int channel)
         }
     }
 }
-#endif
 
 void midiPolyphonicAftertouch()
 {

@@ -656,7 +656,7 @@ TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo,
             }
         }
 
-        if (((bsp->flags & 0x1000) && (CSpad->ignore_attr & 0x10)) || ((bsp->flags & 0x2000) && (gameTrackerX.monster_collide_override == 0)))
+        if (((bsp->flags & 0x1000) && (CSpad->ignore_attr & 0x10)) || ((bsp->flags & 0x2000) && ((unsigned char)gameTrackerX.monster_collide_override == 0)))
         {
             continue;
         }
