@@ -322,11 +322,21 @@ void drawChar2DPoly(long fpi, long x, long y)
     int u3;                
     int v3;                     
     
-    u = ABS((signed char)fontPos[fpi].x);
+    u = (signed char)fontPos[fpi].x;
+
+    if (u < 0)
+    {
+        u = -u;
+    }
     
     xl = x;
     
-    v = ABS((signed char)fontPos[fpi].y);
+    v = (signed char)fontPos[fpi].y;
+
+    if (v < 0)
+    {
+        v = -v;
+    }
     
     u0 = u + fontTracker.font_vramU;
     u2 = u0;

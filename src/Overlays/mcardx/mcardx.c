@@ -969,6 +969,8 @@ again:
 			if (load != 0)
 			{
 				memcard_item(mcmenu->opaque, func_88001148, fsm_start,  0, localstr_get(LOCALSTR_start_new_game));
+
+				index = (index < 0) ? nused + 1 : index;
 			}
 			else if ((nblocks < 16) && (mcmenu->params.nfiles < 15) && (nused < 3))
 			{
@@ -979,11 +981,11 @@ again:
 				for (i = 0; (i < 15) && ((slots >> i) & 1); i++);
 
 				mcmenu->state.slot = i;
-
-				goto go_back;
 			}
-
-			index = (index < 0) ? nused + 1 : index;
+			else
+			{
+				index = (index < 0) ? nused + 1 : index;
+			}
 		}
 		else
 		{
@@ -1012,7 +1014,6 @@ again:
 			index = (index < 0) ? 1 : index;
 		}
 
-	go_back:
 		memcard_item(mcmenu->opaque, func_880010DC, 0, 0, localstr_get(LOCALSTR_go_back));
 
 		break;
@@ -1067,6 +1068,14 @@ again:
 
 		mcmenu->state.fsm = fsm_saving;
 		break;
+	case fsm_save_complete:
+		memcard_item(mcmenu->opaque, NULL,          0, 4, localstr_get(LOCALSTR_save_ok));
+		memcard_item(mcmenu->opaque, func_880010DC, 0, 0, localstr_get(LOCALSTR_continue));
+
+		index = 1;
+
+		gt->gameFlags &= ~0x800;
+		break;
 	case fsm_saving:
 		memcard_item(mcmenu->opaque, NULL, 0, 4, localstr_get(LOCALSTR_saving));
 		memcard_item(mcmenu->opaque, NULL, 0, 0, localstr_get(LOCALSTR_do_not_remove_card));
@@ -1079,18 +1088,13 @@ again:
 		}
 
 		break;
-	case fsm_save_complete:
-		memcard_item(mcmenu->opaque, NULL,          0, 4, localstr_get(LOCALSTR_save_ok));
-		memcard_item(mcmenu->opaque, func_880010DC, 0, 0, localstr_get(LOCALSTR_continue));
-
-		index = 1;
-
-		gt->gameFlags &= ~0x800;
-		break;
 	case fsm_create:
-		entry = &mcmenu->params.directory[mcmenu->params.nfiles];
+	{
+		mcpsx_directory_t *dir;
 
-		func_880021D0(entry->name, mcmenu->state.slot);
+		dir = &mcmenu->params.directory[mcmenu->params.nfiles];
+
+		func_880021D0(dir->name, mcmenu->state.slot);
 
 		sprintf(title, "Legacy Of Kain: Soul Reaver %c", mcmenu->state.slot + 'A');
 
@@ -1100,7 +1104,7 @@ again:
 
 		memcard_save(mcmenu->opaque);
 
-		func_88000F10(mcmenu->mcard, entry->name, mcmenu->params.nblocks, mcmenu->params.buffer, mcmenu->params.nbytes);
+		func_88000F10(mcmenu->mcard, dir->name, mcmenu->params.nblocks, mcmenu->params.buffer, mcmenu->params.nbytes);
 
 		memcard_item(mcmenu->opaque, NULL, 0, 4, localstr_get(LOCALSTR_saving));
 		memcard_item(mcmenu->opaque, NULL, 0, 0, localstr_get(LOCALSTR_do_not_remove_card));
@@ -1109,6 +1113,7 @@ again:
 
 		mcmenu->state.fsm = fsm_saving;
 		break;
+	}
 	default:
 		gt->gameFlags |= 0x20000000;
 

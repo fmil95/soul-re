@@ -780,7 +780,7 @@ void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long da
         break;
     case 0x1000007:                                 
         if (((evMonsterHitTerrainData *)data)->faceFlags & 0x1000) {
-            Position normal;
+            SVector normal; // the PDB has this var defined as a Position, but SVector matches better
             
             level = STREAM_GetLevelWithID(instance->currentStreamUnitID);
             terrain = level->terrain;
@@ -788,14 +788,13 @@ void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long da
             if (terrain != NULL) {
                 tvertex = &terrain->vertexList[((evMonsterHitTerrainData *)data)->tface->face.v0];
                 bspTree = &terrain->BSPTreeArray[instance->bspTree];
-                ADD_SVEC(Position, &normal, Position, (Position *)&tvertex->vertex, Position, &bspTree->globalOffset);
+                ADD_SVEC(Position, (Position *)&normal, Position, (Position *)&tvertex->vertex, Position, &bspTree->globalOffset);
                 SKINBOS_DoPhasingOutInit(instance, (SVector *)&((evMonsterHitTerrainData *)data)->normal, (SVector *)&normal);
             }
         }
         break;
     case 0x1000008:                                 
         if (strcmpi(((evMonsterHitObjectData *)data)->instance->object->name, (char *)D_88000060) == 0) {
-
             Position point1;
             Position point2;
             SVector point;

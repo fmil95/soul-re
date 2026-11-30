@@ -1262,15 +1262,13 @@ void RONINBSS_PursueEntry(Instance *instance)
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/roninbss/roninbss", RONINBSS_Pursue);
-#else
 void RONINBSS_Pursue(Instance *instance) {
     Position pos;
     
     // short enemy->distance;
     int var_s5;
-    int enemyDist; // not from debug symbols
+    int dist; // not from debug symbols
+    int res; // not from debug symbols
     MonsterIR* enemy;
     MonsterVars *mv;
     RoninbssVars *vars;
@@ -1389,12 +1387,12 @@ void RONINBSS_Pursue(Instance *instance) {
         mv->destination = enemy->instance->position;
         mv->lookAtPos = &mv->destination;
         var_s5 = combat->combatRange;
-        enemyDist = enemy->distance;
+        dist = enemy->distance;
 
-        if (enemyDist < var_s5) {
+        if (dist < var_s5) {
             MON_SwitchState(instance, 0xD);
             var_s5 = -1;
-        } else if (attrs->stomp_min_range < enemyDist && enemyDist < attrs->stomp_max_range && MON_GetTime(instance) >= (unsigned long)vars->stumble_time) {
+        } else if (attrs->stomp_min_range < dist && dist < attrs->stomp_max_range && MON_GetTime(instance) >= (unsigned long)vars->stumble_time) {
             mv->mvFlags &= ~0x20000;
             MON_PlayAnimFromList(instance, ((MonsterAttributes *)instance->data)->auxAnimList, 3, 1);
             mv->attackState = 0;
@@ -1415,58 +1413,48 @@ void RONINBSS_Pursue(Instance *instance) {
     }
     
     
-    switch (ENMYPLAN_MoveToTargetFinal(instance, &pos, mv->pathSlotID, &mv->destination, 0x1F)) {
-        case 3:
+    res = ENMYPLAN_MoveToTargetFinal(instance, &pos, mv->pathSlotID, &mv->destination, 0x1F);
+
+    if ((res == 3) || (res == 0)) {
+        if (res == 3) {
             MON_GetPlanSlot(mv);
-    label:
-            MON_PlayAnimIfNotPlaying(instance, 0xA, 2);
-            mv->mvFlags &= ~0x20000;
-            MON_TurnToPosition(instance, &pos, mv->subAttr->speedPivotTurn);
-            break;
-        case 0:
-            goto label;
-        case 1:
-        case 2:
-        {
+        }
 
-            int speed;
-            int anim;
-            int dist;
-            MonsterAnim *mAnim;
-            
-            dist = MATH3D_LengthXY(instance->position.x - mv->destination.x, instance->position.y - mv->destination.y);
-            anim = 3;
+        MON_PlayAnimIfNotPlaying(instance, 0xA, 2);
+        mv->mvFlags &= ~0x20000;
+        MON_TurnToPosition(instance, &pos, mv->subAttr->speedPivotTurn);
+    } else if ((res == 1) || (res == 2)) {
+        int speed;
+        int anim;
+        MonsterAnim *mAnim;
 
-            // mAnim = MON_GetAnim(instance, mv->subAttr->animList, 2);
-            
-            if (dist < var_s5 + MON_GetAnim(instance, mv->subAttr->animList, 2)->distance) {
-                anim = 2;
-            }
-            
-            if (anim == 2) {
-                speed = mv->subAttr->speedWalkTurn;
-            } else {
-                speed = mv->subAttr->speedRunTurn;
-            }
+        dist = MATH3D_LengthXY(instance->position.x - mv->destination.x, instance->position.y - mv->destination.y);
+        anim = 3;
 
-            mAnim = MON_GetAnim(instance, mv->subAttr->animList, anim);
+        if (dist < var_s5 + MON_GetAnim(instance, mv->subAttr->animList, 2)->distance) {
+            anim = 2;
+        }
 
-            
-            if (dist * 3 < (mAnim->velocity * 4096) / speed) {
-                speed *= 3;
-            }
+        if (anim == 2) {
+            speed = mv->subAttr->speedWalkTurn;
+        } else {
+            speed = mv->subAttr->speedRunTurn;
+        }
 
-            if (MON_TurnToPosition(instance, &pos, speed) != 0) {
-                if (!(mv->mvFlags & 0x20000) || instance->flags2 & 2) {
-                    mv->mvFlags |= 0x20000;
-                    MON_PlayAnimIfNotPlaying(instance, anim, 2);
-                }
+        mAnim = MON_GetAnim(instance, mv->subAttr->animList, anim);
+
+        if (dist * 3 < (mAnim->velocity * 4096) / speed) {
+            speed *= 3;
+        }
+
+        if (MON_TurnToPosition(instance, &pos, speed) != 0) {
+            if (!(mv->mvFlags & 0x20000) || instance->flags2 & 2) {
+                mv->mvFlags |= 0x20000;
+                MON_PlayAnimIfNotPlaying(instance, anim, 2);
             }
         }
     }
-    
 }
-#endif
 
 void RONINBSS_DoNothingEntry(Instance *instance)
 {
