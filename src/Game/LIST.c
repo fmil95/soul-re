@@ -3,7 +3,6 @@
 void LIST_InsertFunc(NodeType *list, NodeType *node)
 {
     node->prev = list;
-
     node->next = list->next;
 
     if (list->next != NULL)
@@ -58,15 +57,15 @@ void LIST_DeleteFunc(NodeType *node)
 
 NodeType *LIST_GetFunc(NodeType *list)
 {
-    NodeType *temp; // not from decls.h
+    NodeType *next; // not from decls.h
 
-    temp = list->next;
+    next = list->next;
 
-    if (temp != NULL)
+    if (next != NULL)
     {
-        LIST_DeleteFunc(temp);
+        LIST_DeleteFunc(next);
 
-        return temp;
+        return next;
     }
 
     return NULL;

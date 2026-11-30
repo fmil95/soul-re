@@ -1272,8 +1272,9 @@ Instance *INSTANCE_BirthObject(Instance *parent, Object *object, int modelNum)
     return NULL;
 }
 
-void INSTANCE_BuildStaticShadow()
+void INSTANCE_BuildStaticShadow(Instance *instance)
 {
+    (void)instance;
 }
 
 void INSTANCE_DefaultInit(Instance *instance, Object *object, int modelNum)

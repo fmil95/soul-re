@@ -13,7 +13,7 @@ int menu_data_size()
 
 void menu_initialize(menu_t *menu, void *opaque)
 {
-    memset(menu, 0, sizeof(menu_t));
+    *menu = (menu_t){0};
 
     menu->nmenus = -1;
 
@@ -39,7 +39,7 @@ void menu_format(menu_t *menu, int center, int xpos, int ypos, int width, int li
     fmt->border = border;
 }
 
-void menu_set(menu_t *menu, int (*fn)())
+void menu_set(menu_t *menu, menu_fn_t *fn)
 {
     menu->nmenus = 0;
 
@@ -48,7 +48,7 @@ void menu_set(menu_t *menu, int (*fn)())
     menu_push(menu, fn);
 }
 
-void menu_push(menu_t *menu, int (*fn)())
+void menu_push(menu_t *menu, menu_fn_t *fn)
 {
     menu_stack_t *stack;
 
