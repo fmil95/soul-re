@@ -1,0 +1,104 @@
+saveMenu 0x800C81B0: inside a changed region, guessed 0x800C86A0 from gap edge (left commented out)
+eventMenu 0x800C8210: inside a changed region, guessed 0x800C8700 from gap edge (left commented out)
+fogMenu 0x800C8300: inside a changed region, guessed 0x800C87F0 from gap edge (left commented out)
+goodiesMenu 0x800C83C0: inside a changed region, guessed 0x800C88B0 from gap edge (left commented out)
+debugRazielMenu 0x800C8558: inside a changed region, guessed 0x800C8A48 from gap edge (left commented out)
+debugHealthSystemMenu 0x800C8618: inside a changed region, guessed 0x800C8B08 from gap edge (left commented out)
+debugSpecialAbilitiesMenu 0x800C86C0: inside a changed region, guessed 0x800C8BB0 from gap edge (left commented out)
+debugForgedAbilitiesMenu 0x800C87B0: inside a changed region, guessed 0x800C8CA0 from gap edge (left commented out)
+debugGlyphAbilitiesMenu 0x800C8858: inside a changed region, guessed 0x800C8D48 from gap edge (left commented out)
+debugImbueSoulReaverMenu 0x800C8960: inside a changed region, guessed 0x800C8E50 from gap edge (left commented out)
+cheatsMenu 0x800C8A08: inside a changed region, guessed 0x800C8EF8 from gap edge (left commented out)
+keybConfigMenu 0x800C8C90: inside a changed region, guessed 0x800C86BC from gap edge (left commented out)
+demoMenu 0x800C8CF0: inside a changed region, guessed 0x800C871C from gap edge (left commented out)
+cameraMenu 0x800C8E70: inside a changed region, guessed 0x800C889C from gap edge (left commented out)
+AIMenu 0x800C8ED0: inside a changed region, guessed 0x800C88FC from gap edge (left commented out)
+AlukaMenu 0x800C8F60: inside a changed region, guessed 0x800C898C from gap edge (left commented out)
+AshVillageMenu 0x800C9050: inside a changed region, guessed 0x800C8A7C from gap edge (left commented out)
+OracleMenu 0x800C90F8: inside a changed region, guessed 0x800C8B24 from gap edge (left commented out)
+PillarsMenu 0x800C91E8: inside a changed region, guessed 0x800C8C14 from gap edge (left commented out)
+SilencedCathedralMenu 0x800C9278: inside a changed region, guessed 0x800C8CA4 from gap edge (left commented out)
+SkinnerMenu 0x800C9380: inside a changed region, guessed 0x800C8DAC from gap edge (left commented out)
+StoneMenu 0x800C9428: inside a changed region, guessed 0x800C8E54 from gap edge (left commented out)
+SunLightMenu 0x800C94A0: inside a changed region, guessed 0x800C8ECC from gap edge (left commented out)
+TombMenu 0x800C9548: inside a changed region, guessed 0x800C8F74 from gap edge (left commented out)
+WaterMenu 0x800C95D8: inside a changed region, guessed 0x800C9004 from gap edge (left commented out)
+CityMenu 0x800C9638: inside a changed region, guessed 0x800C9064 from gap edge (left commented out)
+CliffMenu 0x800C96B0: inside a changed region, guessed 0x800C90DC from gap edge (left commented out)
+UnderMenu 0x800C96F8: inside a changed region, guessed 0x800C9124 from gap edge (left commented out)
+MorlockMenu 0x800C9740: inside a changed region, guessed 0x800C916C from gap edge (left commented out)
+HubAMenu 0x800C9788: inside a changed region, guessed 0x800C91B4 from gap edge (left commented out)
+HubBMenu 0x800C9800: inside a changed region, guessed 0x800C922C from gap edge (left commented out)
+TrainingMenu 0x800C9848: inside a changed region, guessed 0x800C9274 from gap edge (left commented out)
+DarkEdenMenu 0x800C98C0: inside a changed region, guessed 0x800C92EC from gap edge (left commented out)
+AnteRoomsMenu 0x800C9908: inside a changed region, guessed 0x800C9334 from gap edge (left commented out)
+BossAreasMenu 0x800C99C8: inside a changed region, guessed 0x800C93F4 from gap edge (left commented out)
+level2SelectMenu 0x800C9AA0: inside a changed region, guessed 0x800C94CC from gap edge (left commented out)
+levelSelectMenu 0x800C9BA8: inside a changed region, guessed 0x800C95D4 from gap edge (left commented out)
+mcardMenu 0x800C9CF8: inside a changed region, guessed 0x800C9724 from gap edge (left commented out)
+mcardSaveMenu 0x800C9DB8: inside a changed region, guessed 0x800C97E4 from gap edge (left commented out)
+pauseSaveMenu 0x800C9E78: inside a changed region, guessed 0x800C98A4 from gap edge (left commented out)
+__textlen 0x800CC860: inside a changed region, guessed 0x800CAFC0 from gap edge (left commented out)
+__datalen 0x800CC868: inside a changed region, guessed 0x800CAFC8 from gap edge (left commented out)
+__bsslen 0x800CC870: inside a changed region, guessed 0x800CAFD0 from gap edge (left commented out)
+D_800CFF78 0x800CFF78: inside a changed region, guessed 0x800CE6D8 from gap edge (left commented out)
+gCurDir: alignment -8788 overridden by code references {-8784: 2}
+UNMAPPED debugOrgFogNear 0x800D20C4
+UNMAPPED debugOrgFogRed 0x800D20C8
+UNMAPPED debugOrgFogGrn 0x800D20CC
+UNMAPPED debugOrgFogBlu 0x800D20D0
+UNMAPPED debugOrgFogFar 0x800D20D4
+UNMAPPED statsMenu 0x800D20D8
+UNMAPPED campoint_hw 0x800D26EC
+UNMAPPED campoint_hh 0x800D26F0
+UNMAPPED draw_stack 0x800D271C
+UNMAPPED light_sourceAndVertexFunc 0x800D310C
+UNMAPPED light_light 0x800D3110
+UNMAPPED light_terrain 0x800D3114
+UNMAPPED light_lightInfo 0x800D3118
+UNMAPPED crap.35 0x800D311C
+UNMAPPED crap1 0x800D31CC
+UNMAPPED BexitLine 0x800D31D4
+UNMAPPED BmenuLines 0x800D32D8
+gameTrackerX: conflicting reference deltas {-9040: 1198, -8912: 1}
+UNMAPPED PauseButtons 0x800D35E0
+UNMAPPED sbsp_lightInfo 0x800D3660
+UNMAPPED nextRot.50 0x800D3910
+UNMAPPED p.62 0x800D3930
+UNMAPPED TerrainVramBlock 0x800D61C0
+UNMAPPED TempMat_dup1 0x800D6B98
+Raziel: conflicting reference deltas {-6480: 1313, -6616: 1, -29196: 1, -6476: 186}
+UNMAPPED TempMat_dup2 0x800D7238
+UNMAPPED //__SN_GP_BASE 0x800D7598
+UNMAPPED LoadQueue 0x800DA984
+DEBUG_SetGameTime 0x80012EB8: inside a changed region, guessed 0x80012EC0 from gap edge (left commented out)
+DEBUG_KeepGameTime 0x80012EDC: inside a changed region, guessed 0x80012EE4 from gap edge (left commented out)
+DEBUG_UpdateFog 0x80012F04: inside a changed region, guessed 0x80012F0C from gap edge (left commented out)
+DEBUG_FogLoad 0x80012FFC: inside a changed region, guessed 0x80012F30 from gap edge (left commented out)
+DEBUG_FogRestore 0x80013064: inside a changed region, guessed 0x80012F98 from gap edge (left commented out)
+DEBUG_SendCinematicSwitch 0x800130AC: inside a changed region, guessed 0x80012FE0 from gap edge (left commented out)
+DEBUG_SendMoveTo 0x80013108: inside a changed region, guessed 0x8001303C from gap edge (left commented out)
+DEBUG_ReloadCurrentLevel 0x800144BC: inside a changed region, guessed 0x800141D4 from gap edge (left commented out)
+DEBUG_LevelSelectNew 0x80014520: inside a changed region, guessed 0x80014238 from gap edge (left commented out)
+DEBUG_SetViewVram 0x8001461C: inside a changed region, guessed 0x80014334 from gap edge (left commented out)
+LoadLevels: alignment -1016 overridden by code references {-1020: 2}
+LOAD_NonBlockingReadFile 0x80037CB0: inside a changed region, guessed 0x800375FC from gap edge (left commented out)
+LOAD_LoadTIM: alignment -1848 overridden by code references {-1660: 2}
+STREAM_NextLoadAsNormal: alignment -1108 overridden by code references {-1112: 3}
+LitShaftInit 0x80060AFC: inside a changed region, guessed 0x80060600 from gap edge (left commented out)
+HINT_StartHint: alignment -1396 overridden by code references {-1420: 5}
+VRAM_PrintVramBlock 0x80072E44: inside a changed region, guessed 0x8007290C from gap edge (left commented out)
+VRAM_PrintInfo 0x80072E4C: inside a changed region, guessed 0x80072914 from gap edge (left commented out)
+VRAM_InsertionSort 0x80073C5C: inside a changed region, guessed 0x80073688 from gap edge (left commented out)
+_GlyphDefaultProcess: alignment -620 overridden by code references {-584: 3}
+SAVE_DebugSaveGame 0x800B69A4: inside a changed region, guessed 0x800B6E88 from gap edge (left commented out)
+SAVE_LoadSaveGame 0x800B69AC: inside a changed region, guessed 0x800B6E90 from gap edge (left commented out)
+DUPLICATE mainMenu -> 0x800C865C clashes with gpadConfigMenu (left commented out)
+DUPLICATE pauseMenu -> 0x800C85B4 clashes with optsMenu (left commented out)
+subsegment at proto 0x0036B8 mapped from gap edge -> 0x0036C0 (check)
+subsegment at proto 0x0512FC mapped from gap edge -> 0x050E00 (check)
+subsegment at proto 0x063644 mapped from gap edge -> 0x06310C (check)
+subsegment at proto 0x0AE6FC mapped from gap edge -> 0x0AEBF0 (check)
+subsegment at proto 0x0B8890 mapped from gap edge -> 0x0B8D84 (check)
+subsegment at proto 0x0C1124 mapped from gap edge -> 0x0BEEF4 (check)
+subsegment at proto 0x0C16C0 mapped from gap edge -> 0x0BF478 (check)

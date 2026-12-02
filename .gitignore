@@ -64,3 +64,6 @@ roninbss.drm
 roninbss.ld
 roninbss.orig.bin
 tools/cd-dat-utils/
+retail/asm/
+build_retail/
+KAIN2.retail.ld

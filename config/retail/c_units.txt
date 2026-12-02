@@ -1,0 +1,36 @@
+# C units compiled from src/ for the retail build (everything else comes from the retail split).
+# A unit listed here must match retail; prototype-only variants live in <name>-JLY14.c.
+Game/BSP
+Game/CINEMA/CINEPSX
+Game/DRAW
+Game/FONT
+Game/G2/ANIMG2
+Game/G2/MAING2
+Game/G2/POOLMMG2
+Game/G2/QUATG2
+Game/G2/TIMERG2
+Game/LIST
+Game/LOCAL/LOCALSTR
+Game/MATH3D
+Game/MCARD/MCASSERT
+Game/MCARD/MEMCARD
+Game/MENU/MENU
+Game/MENU/MENUFACE
+Game/MENU/MENUUTIL
+Game/PLAN/ENMYPLAN
+Game/PLAN/PLAN
+Game/PLAN/PLANCOLL
+Game/PLAYER
+Game/PSX/AADSEQEV
+Game/PSX/AADSFX
+Game/PSX/AADVOICE
+Game/PSX/PSX_G2/MAINVM
+Game/PSX/PSX_G2/QUATVM
+Game/PSX/SUPPORT
+Game/RAZCNTRL
+Game/RELMOD
+Game/RESOLVE
+Game/SOUND
+Game/SPLINE
+Game/TIMER
+Game/VM

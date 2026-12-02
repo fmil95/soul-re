@@ -1,6 +1,13 @@
 #ifndef __INCLUDE_ASM_H__
 #define __INCLUDE_ASM_H__
 
+/* Each game version has its own splat output: asm/ (July 14 prototype) and retail/asm/ (retail) */
+#ifdef VERSION_RETAIL
+#define ASM_PREFIX "retail/"
+#else
+#define ASM_PREFIX ""
+#endif
+
 #if !defined(SPLAT) && !defined(__CTX__) && !defined(PERMUTER) && !defined(SKIP_ASM)
 #ifndef INCLUDE_ASM
 #define INCLUDE_ASM(FOLDER, NAME) \
@@ -13,7 +20,7 @@
         "\t.type "#NAME", @function\n" \
         "\t.ent\t"#NAME"\n" \
         #NAME ":\n" \
-        "\t.include \""FOLDER"/"#NAME".s\"\n" \
+        "\t.include \"" ASM_PREFIX FOLDER "/"#NAME".s\"\n" \
         "\t.set reorder\n" \
         "\t.set at\n" \
         "\t.end\t"#NAME"\n" \
@@ -26,7 +33,7 @@
 #define INCLUDE_RODATA(FOLDER, NAME) \
    __asm__( \
         ".section .rodata\n" \
-        "\t.include \""FOLDER"/"#NAME".s\"\n" \
+        "\t.include \"" ASM_PREFIX FOLDER "/"#NAME".s\"\n" \
         ".section .text" \
     )
 #endif

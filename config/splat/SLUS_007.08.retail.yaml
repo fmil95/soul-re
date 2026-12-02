@@ -1,0 +1,464 @@
+name: SLUS_007.08 (retail)
+sha1: f6843694a39d6cf357c3c466f22c5f1ed95b80dd
+options:
+  basename: KAIN2
+  target_path: retail/SLUS_007.08
+  base_path: ../../
+  platform: psx
+  compiler: GCC
+  asm_path: retail/asm
+  src_path: src
+  nonmatchings_path: nonmatchings
+  build_path: BUILD_PATH
+  # create_asm_dependencies: True
+  ld_script_path: game/ld/KAIN2.retail.ld
+  find_file_boundaries: False
+  gp_value: 0x800D5CF8
+  use_legacy_include_asm: False
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  auto_link_sections: []
+  symbol_addrs_path:
+    - config/retail/symbol_addrs.txt
+  reloc_addrs_path:
+    - config/syms/reloc_addrs.txt
+  create_undefined_funcs_auto: False
+  create_undefined_syms_auto: False
+  # undefined_funcs_auto_path: config/syms/undefined_funcs_auto.txt
+  # undefined_syms_auto_path: config/syms/undefined_syms_auto.txt
+  extensions_path: tools/splat_ext
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  ld_bss_is_noload: True
+  subalign: 4
+  migrate_rodata_to_functions: True
+  hasm_in_src_path: False
+  make_full_disasm_for_code: True
+  generate_asm_macros_files: False
+  asm_data_macro: "glabel"
+  asm_data_end_label: ""
+  asm_end_label: ""
+  asm_function_alt_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_nonmatching_label_macro: ""
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    align: 4
+    bss_size: 0xD5FC
+    bss_contains_common: True
+    subsegments:
+      - [0x000800, rodata, Game/DEBUG]
+      - [0x00085C, rodata, Game/CAMERA]
+      - [0x000974, .rodata, Game/DRAW]
+      - [0x00098C, rodata, Game/PSX/MAIN]
+      - [0x0009B0, rodata, Game/SCRIPT]
+      - [0x0009D0, rodata, Game/GENERIC]
+      - [0x000A30, .rodata, Game/SOUND]
+      - [0x000AE8, rodata, Game/FX]
+      - [0x000B84, rodata, Game/STRMLOAD]
+      - [0x000BB0, rodata, Game/EVENT]
+      - [0x0024D0, rodata, Game/PHYSOBS]
+      - [0x0025C4, rodata, Game/STATE]
+      - [0x0025D8, rodata, Game/GLYPH]
+      - [0x002684, rodata, Game/MONSTER/MONAPI]
+      - [0x00275C, rodata, Game/MONSTER/MONLIB]
+      - [0x0027E0, rodata, Game/MONSTER/MONMSG]
+      - [0x002868, rodata, Game/MONSTER/MONSTER]
+      - [0x0028A4, .rodata, Game/G2/ANIMG2]
+      - [0x0029D8, .rodata, Game/PLAN/ENMYPLAN]
+      - [0x0029EC, rodata, Game/RAZIEL/RAZIEL]
+      - [0x002C2C, .rodata, Game/CINEMA/CINEPSX]
+      - [0x002C94, .rodata, Game/MCARD/MEMCARD]
+      - [0x002CB4, .rodata, Game/MCARD/MCASSERT]
+      - [0x002CDC, rodata, lib/libetc/intr]
+      - [0x002D4C, rodata, lib/libgpu/sys]
+      - [0x002F6C, rodata, lib/libetc/vsync]
+      - [0x002F7C, rodata, lib/libpad/pdent4]
+      - [0x002F9C, rodata, lib/libcd/s_010]
+      - [0x002FAC, rodata, lib/libcd/event]
+      - [0x002FCC, rodata, lib/libcd/iso9660]
+      - [0x0031BC, rodata, lib/libc2/puts]
+      - [0x0031CC, rodata, lib/libspu/s_sca]
+      - [0x00320C, rodata, lib/libcd/c_011]
+      - [0x00322C, rodata, lib/libetc/intr_dma]
+      - [0x00325C, rodata, lib/libcd/bios_1]
+      - [0x0034BC, rodata, lib/libcd/cdr_1]
+      # absent in retail: - [0x00355C, rodata, lib/libspu/spu]
+
+      - [0x00355C, _c, Game/PLAYER]
+      - [0x0036C0, asm, Game/DEBUG]
+      - [0x004E4C, asm, Game/CAMERA]
+      - [0x00DFA4, asm, Game/SIGNAL]
+      - [0x00EBC4, asm, Game/COLLIDE]
+      - [0x0155B0, asm, Game/HASM_1]
+      - [0x01AD14, _c, Game/DRAW]
+      - [0x01D2D8, _c, Game/FONT]
+      - [0x01DF2C, asm, Game/GAMELOOP]
+      - [0x0216CC, asm, Game/GAMEPAD]
+      - [0x02269C, asm, Game/INSTANCE]
+      - [0x025FBC, asm, Game/LIGHT3D]
+      - [0x0274DC, asm, Game/LOAD3D]
+      - [0x028690, asm, Game/PSX/MAIN]
+      - [0x029C10, _c, Game/MATH3D]
+      - [0x02A988, asm, Game/PIPE3D]
+      - [0x02CE10, _c, Game/RESOLVE]
+      - [0x02CE48, asm, Game/SCRIPT]
+      - [0x02DF48, _c, Game/TIMER]
+      - [0x02E0C0, _c, Game/BSP]
+      - [0x02E144, asm, Game/OBTABLE]
+      - [0x02E92C, asm, Game/GENERIC]
+      - [0x02EDE4, _c, Game/SOUND]
+      - [0x0313B0, _c, Game/SPLINE]
+      - [0x0326EC, asm, Game/FX]
+      - [0x03FD00, _c, Game/LIST]
+      - [0x03FDD0, _c, Game/VM]
+      - [0x04023C, asm, Game/MEMPACK]
+      - [0x041C6C, asm, Game/PSX/AADLIB]
+      - [0x045110, _c, Game/PSX/AADSEQEV]
+      - [0x046150, asm, Game/PSX/AADSQCMD]
+      - [0x047204, _c, Game/PSX/AADSFX]
+      - [0x0482C0, _c, Game/PSX/AADVOICE]
+      - [0x048D0C, asm, Game/STREAM]
+      - [0x050318, asm, Game/STRMLOAD]
+      # absent in retail: - [0x050E00, asm, Game/SCRIPT2]
+      - [0x050E00, asm, Game/EVENT]
+      - [0x058F30, asm, Game/PHYSOBS]
+      - [0x060ED0, _c, Game/RAZCNTRL]
+      - [0x060F58, asm, Game/STATE]
+      - [0x06310C, asm, Game/VRAM]
+      - [0x0649AC, _c, Game/PSX/SUPPORT]
+      - [0x064E64, asm, Game/PHYSICS]
+      - [0x068778, asm, Game/HASM_2]
+      - [0x06A584, asm, Game/REAVER]
+      - [0x06B0F8, asm, Game/GLYPH]
+      - [0x06D1B0, _c, Game/RELMOD]
+      - [0x06D37C, asm, Game/MONSTER/HUMAN]
+      - [0x06DFF8, asm, Game/MONSTER/MISSILE]
+      - [0x06E2BC, asm, Game/MONSTER/MONAPI]
+      - [0x06FC20, asm, Game/MONSTER/MONLIB]
+      - [0x074FF4, asm, Game/MONSTER/MONMSG]
+      - [0x0762E0, asm, Game/MONSTER/MONSENSE]
+      - [0x077A38, asm, Game/MONSTER/MONSTER]
+      - [0x07D708, asm, Game/MONSTER/MONTABLE]
+      - [0x07D8CC, asm, Game/MONSTER/SLUAGH]
+      - [0x07DF54, asm, Game/MONSTER/SOUL]
+      - [0x07F174, asm, Game/MONSTER/VWRAITH]
+      - [0x07F688, asm, Game/MONSTER/WORSHIP]
+      - [0x07F828, asm, Game/MONSTER/MBMISS]
+      - [0x0802E8, _c, Game/G2/ANIMG2]
+      - [0x085668, asm, Game/G2/INSTNCG2]
+      - [0x086664, _c, Game/G2/MAING2]
+      - [0x086674, _c, Game/G2/POOLMMG2]
+      - [0x0867B0, _c, Game/G2/QUATG2]
+      - [0x086B58, _c, Game/G2/TIMERG2]
+      - [0x086B98, _c, Game/PSX/PSX_G2/MAINVM]
+      - [0x086BCC, _c, Game/PSX/PSX_G2/QUATVM]
+      - [0x086E7C, _c, Game/PLAN/ENMYPLAN]
+      - [0x087A60, _c, Game/PLAN/PLAN]
+      - [0x088464, asm, Game/PLAN/PLANAPI]
+      - [0x089428, _c, Game/PLAN/PLANCOLL]
+      - [0x089B1C, asm, Game/PLAN/PLANPOOL]
+      - [0x08A6D8, asm, Game/PLAN/PLANSRCH]
+      - [0x08AAC4, asm, Game/RAZIEL/CONTROL]
+      - [0x08B298, asm, Game/RAZIEL/RAZIEL]
+      - [0x0A54FC, asm, Game/UNDRWRLD]
+      - [0x0A5ECC, asm, Game/SAVEINFO]
+      - [0x0A7698, asm, Game/ENTRYPOINT]
+      - [0x0A7780, asm, Game/VOICEXA]
+      - [0x0A80E8, _c, Game/CINEMA/CINEPSX]
+      - [0x0A82E4, _c, Game/LOCAL/LOCALSTR]
+      - [0x0A83AC, _c, Game/MENU/MENU]
+      - [0x0A9168, _c, Game/MENU/MENUUTIL]
+      - [0x0A92A4, asm, Game/MENU/MENUDEFS]
+      - [0x0A9EA4, _c, Game/MENU/MENUFACE]
+      - [0x0AA290, _c, Game/MCARD/MEMCARD]
+      - [0x0AA72C, _c, Game/MCARD/MCASSERT]
+      - [0x0AA770, asm, lib/libetc/intr]
+      - [0x0AADE8, asm, lib/libc2/strncmp]
+      - [0x0AAE68, asm, lib/libgpu/sys]
+      - [0x0AD55C, asm, lib/libgte/mtx_05]
+      - [0x0AD5AC, asm, lib/libc2/memset]
+      - [0x0AD5DC, asm, lib/libc2/rand]
+      - [0x0AD61C, asm, lib/libgte/mtx_12]
+      - [0x0AD63C, asm, lib/libgte/mtx_09]
+      - [0x0AD66C, asm, lib/libetc/vsync]
+      - [0x0AD87C, asm, lib/libgpu/e04]
+      - [0x0AD8BC, asm, lib/uncategorized/checkagain]
+      - [0x0AD91C, asm, lib/libgte/reg13]
+      - [0x0AD92C, asm, lib/libgte/mtx_06]
+      - [0x0AD98C, asm, lib/libgte/ratan]
+      - [0x0ADB0C, asm, lib/libgte/msc06_3]
+      - [0x0ADB94, asm, lib/libgte/msc06_6]
+      - [0x0ADC14, asm, lib/libgte/fog_02]
+      - [0x0ADD24, asm, lib/libc2/strchr]
+      - [0x0ADD64, asm, lib/libc2/strcpy]
+      - [0x0ADDB4, asm, lib/libgte/mtx_004]
+      - [0x0ADF14, asm, lib/libgte/fgo_00]
+      - [0x0ADF54, asm, lib/libgte/smp_04]
+      - [0x0ADF84, asm, lib/libgpu/p17]
+      - [0x0ADFA4, asm, lib/libc2/strlen]
+      - [0x0ADFE4, asm, lib/libgte/reg11]
+      - [0x0AE004, asm, lib/libapi/counter]
+      - [0x0AE13C, asm, lib/libpad/pddirini]
+      - [0x0AE79C, asm, lib/libpad/pdmaiini]
+      - [0x0AE7DC, asm, lib/libpad/pdent2]
+      - [0x0AE8A8, asm, lib/libpad/pdent3]
+      - [0x0AE9A0, asm, lib/libpad/pdent4]
+      - [0x0AEA74, asm, lib/libpad/pdcmd2]
+      - [0x0AEAAC, asm, lib/libpad/pdcmd1]
+      - [0x0AEB00, asm, lib/libc2/strcmp]
+      - [0x0AEB70, asm, lib/libgte/mtx_10]
+      - [0x0AEBA0, asm, lib/libgte/reg10]
+      - [0x0AEBC0, asm, lib/libgte/mtx_11]
+      # absent in retail: - [0x0AEBF0, asm, lib/libgte/mtx_000]
+      - [0x0AEBF0, asm, lib/libcd/s_003]
+      - [0x0AEC00, asm, lib/libcd/s_004]
+      - [0x0AEC10, asm, lib/libcd/s_006]
+      - [0x0AEC1C, asm, lib/libcd/s_007]
+      - [0x0AEC88, asm, lib/libcd/s_008]
+      - [0x0AECA8, asm, lib/libcd/s_009]
+      - [0x0AECBC, asm, lib/libcd/s_012]
+      - [0x0AECDC, asm, lib/libcd/s_013]
+      - [0x0AECFC, asm, lib/libcd/s_014]
+      - [0x0AED10, asm, lib/libcd/s_015]
+      - [0x0AED24, asm, lib/libcd/s_016]
+      - [0x0AF0E0, asm, lib/libcd/s_021]
+      - [0x0AF100, asm, lib/libcd/s_022]
+      - [0x0AF120, asm, lib/libcd/s_023]
+      - [0x0AF144, asm, lib/libcd/s_024]
+      - [0x0AF168, asm, lib/libcd/event]
+      - [0x0AF2B8, asm, lib/libcd/iso9660]
+      - [0x0AFC28, asm, lib/libapi/a37]
+      - [0x0AFC38, asm, lib/libcd/s_002]
+      - [0x0AFD3C, asm, lib/libcd/sys]
+      - [0x0AFDC8, asm, lib/libspu/s_itc]
+      - [0x0AFE78, asm, lib/libapi/a36]
+      - [0x0AFE88, asm, lib/libgte/reg12]
+      - [0x0AFEA8, asm, lib/libgte/msc00]
+      - [0x0AFF38, asm, lib/libapi/a12]
+      - [0x0AFF48, asm, lib/libapi/a08]
+      - [0x0AFF58, asm, lib/libapi/a13]
+      - [0x0AFF68, asm, lib/libgpu/e03]
+      - [0x0B0028, asm, lib/libapi/a09]
+      - [0x0B0148, asm, lib/libgte/mtx_04]
+      - [0x0B0258, asm, lib/libgte/mtx_003]
+      - [0x0B03B8, asm, lib/libgte/mtx_07]
+      - [0x0B03E8, asm, lib/libgpu/p00]
+      - [0x0B0428, asm, lib/libgte/mtx_006]
+      - [0x0B0578, asm, lib/libc2/strpbrk]
+      - [0x0B05E8, asm, lib/libc2/strncpy]
+      - [0x0B0658, asm, lib/libspu/s_stsa]
+      - [0x0B06B8, asm, lib/libspu/s_w]
+      - [0x0B0718, asm, lib/libspu/s_srmd]
+      - [0x0B0748, asm, lib/libspu/s_gvp]
+      - [0x0B0768, asm, lib/libspu/s_svp]
+      - [0x0B07D8, asm, lib/libspu/s_sccm]
+      - [0x0B0818, asm, lib/libspu/s_sk]
+      - [0x0B09D8, asm, lib/libspu/sr_gaks]
+      - [0x0B0A64, asm, lib/libspu/s_crwa]
+      - [0x0B0C04, asm, lib/libspu/s_scmv]
+      - [0x0B0C24, asm, lib/libspu/s_r]
+      - [0x0B0C84, asm, lib/libspu/s_stc]
+      - [0x0B0CB4, asm, lib/libspu/s_srv]
+      - [0x0B0CE4, asm, lib/libspu/s_sr]
+      - [0x0B0DB4, asm, lib/libspu/s_i]
+      - [0x0B0DD4, asm, lib/libspu/s_q]
+      - [0x0B0E64, asm, lib/libspu/s_srmt]
+      - [0x0B1034, asm, lib/libspu/s_svv]
+      - [0x0B10B4, asm, lib/libspu/s_svsa]
+      - [0x0B1134, asm, lib/libspu/s_svada]
+      - [0x0B1274, asm, lib/libc2/memcmp]
+      - [0x0B12C4, asm, lib/libgpu/break]
+      - [0x0B1358, asm, lib/libc2/puts]
+      - [0x0B13B8, asm, lib/libgpu/p40]
+      - [0x0B13E8, asm, lib/libc2/memmove]
+      - [0x0B1458, asm, lib/libai/c57]
+      - [0x0B1468, asm, lib/libspu/s_sca]
+      - [0x0B17E8, asm, lib/libc2/strtok]
+      - [0x0B1908, asm, lib/libcd/c_011]
+      - [0x0B23F8, asm, lib/libcd/c_002]
+      - [0x0B2458, asm, lib/libcd/c_003]
+      - [0x0B24D8, asm, lib/libcd/cdread2]
+      - [0x0B2588, asm, lib/libspu/s_gca]
+      - [0x0B2898, asm, lib/libcd/c_005]
+      - [0x0B2928, asm, lib/libcd/c_010]
+      - [0x0B2948, asm, lib/libcd/cdrom]
+      - [0x0B2978, asm, lib/libcd/c_009]
+      - [0x0B2A38, asm, lib/libcd/c_004]
+      - [0x0B2B28, asm, lib/libcd/c_007]
+      - [0x0B2BD8, asm, lib/libc2/setjmp] # EXE omits `longjmp`
+      - [0x0B2C24, asm, lib/libetc/intr_vb]
+      - [0x0B2D44, asm, lib/libetc/intr_dma]
+      - [0x0B2FE4, asm, lib/libapi/c114]
+      - [0x0B3004, asm, lib/libapi/a23]
+      - [0x0B3014, asm, lib/libapi/a91]
+      - [0x0B3024, asm, lib/libapi/l10]
+      - [0x0B3034, asm, lib/libapi/a24]
+      - [0x0B3044, asm, lib/libapi/c73]
+      - [0x0B3054, asm, lib/libetc/vmode] # EXE omits `SetVideoMode`
+      - [0x0B3070, asm, lib/libgte/reg03_14]
+      - [0x0B307C, asm, lib/libgte/reg03_15]
+      - [0x0B3088, asm, lib/LIBS]
+
+      - [0x0B8D84, data, Game/DEBUG]
+      - [0x0B8F44, .data, Game/FONT]
+      - [0x0B9178, data, Game/GAMELOOP]
+      - [0x0B91A0, data, Game/GAMEPAD]
+      - [0x0B91AC, data, Game/SCRIPT]
+      - [0x0B91C0, data, Game/OBTABLE]
+      - [0x0B92A0, data, Game/OBTABLE2]
+      - [0x0B939C, data, Game/FX]
+      - [0x0B93B4, .data, Game/VM]
+      - [0x0BB354, data, Game/PSX/AADLIB]
+      - [0x0BB358, data, Game/STREAM]
+      - [0x0BB3BC, data, Game/MONSTER/HUMAN]
+      - [0x0BB404, data, Game/MONSTER/MISSILE]
+      - [0x0BB40C, data, Game/MONSTER/MONMSG]
+      - [0x0BB430, data, Game/MONSTER/MONSTER]
+      - [0x0BB434, data, Game/MONSTER/MONTABLE]
+      - [0x0BB55C, data, Game/MONSTER/SLUAGH]
+      - [0x0BB5E0, data, Game/MONSTER/VWRAITH]
+      - [0x0BB634, data, Game/MONSTER/WORSHIP]
+      - [0x0BB670, .data, Game/G2/ANIMG2]
+      - [0x0BB7B0, data, Game/ENTRYPOINT]
+      - [0x0BB7D4, .data, Game/CINEMA/CINEPSX]
+      - [0x0BB7DC, .data, Game/MENU/MENUUTIL]
+      - [0x0BB80C, data, Game/MENU/MENUDEFS]
+      - [0x0BB81C, data, lib/libetc/intr]
+      - [0x0BC91C, data, lib/libgpu/sys]
+      - [0x0BCACC, data, lib/libetc/vsync]
+      - [0x0BCADC, data, lib/libgte/ratan]
+      - [0x0BD2EC, data, lib/libapi/counter]
+      - [0x0BD30C, data, lib/libpad/pdmaiini]
+      - [0x0BD31C, data, lib/libcd/s_016]
+      - [0x0BD39C, data, lib/libcd/event]
+      - [0x0BD3AC, data, lib/libcd/iso9660]
+      - [0x0BD3BC, data, lib/libgte/msc00]
+      - [0x0BD3CC, data, lib/libgte/mtx_006]
+      - [0x0BD6DC, data, lib/libgpu/break]
+      - [0x0BD6FC, data, lib/libc2/puts]
+      - [0x0BD70C, data, lib/libc2/strtok]
+      - [0x0BD71C, data, lib/libcd/c_011]
+      - [0x0BD76C, data, lib/libcd/c_002]
+      - [0x0BD77C, data, lib/libcd/c_003]
+      - [0x0BD78C, data, lib/libcd/c_005]
+      - [0x0BD79C, data, lib/libcd/c_010]
+      - [0x0BD7AC, data, lib/libcd/cdrom]
+      - [0x0BD7BC, data, lib/libcd/c_009]
+      - [0x0BD7CC, data, lib/libcd/c_004]
+      - [0x0BD7DC, data, lib/libcd/c_007]
+      - [0x0BD7EC, data, lib/libetc/intr_vb]
+      - [0x0BD81C, data, lib/libetc/intr_dma]
+      - [0x0BD84C, data, lib/libetc/vmode]
+      - [0x0BD85C, data, lib/LIBS]
+
+      - [0x0BE4FC, sdata, Game/DEBUG]
+      - [0x0BE97C, sdata, Game/CAMERA]
+      - [0x0BE9E4, sdata, Game/SIGNAL]
+      - [0x0BEB48, sdata, Game/COLLIDE]
+      - [0x0BEBB8, sdata, Game/HASM_1]
+      - [0x0BEC14, .sdata, Game/FONT]
+      - [0x0BECE8, sdata, Game/GAMELOOP]
+      - [0x0BED9C, sdata, Game/GAMEPAD]
+      - [0x0BEDEC, sdata, Game/INSTANCE]
+      - [0x0BEEA4, sdata, Game/LIGHT3D]
+      - [0x0BEEF4, sdata, Game/LOAD3D]
+      - [0x0BEF30, sdata, Game/PSX/MAIN]
+      - [0x0BF2B4, .sdata, Game/MATH3D]
+      - [0x0BF2C8, sdata, Game/PIPE3D]
+      - [0x0BF2DC, sdata, Game/SCRIPT]
+      - [0x0BF318, .sdata, Game/TIMER]
+      - [0x0BF31C, sdata, Game/OBTABLE]
+      - [0x0BF478, sdata, Game/OBTABLE2]
+      - [0x0BF4C0, sdata, Game/GENERIC]
+      - [0x0BF4CC, .sdata, Game/SOUND]
+      - [0x0BF580, .sdata, Game/SPLINE]
+      - [0x0BF5A8, sdata, Game/FX]
+      - [0x0BF618, .sdata, Game/VM]
+      - [0x0BF620, sdata, Game/MEMPACK]
+      - [0x0BF704, sdata, Game/PSX/AADLIB]
+      - [0x0BF7C8, .sdata, Game/PSX/AADSEQEV]
+      - [0x0BF968, .sdata, Game/PSX/AADSFX] 
+      - [0x0BF994, .sdata, Game/PSX/AADVOICE] 
+      - [0x0BFC40, sdata, Game/STREAM]
+      - [0x0BFF24, sdata, Game/STRMLOAD]
+      - [0x0BFF78, sdata, Game/EVENT]
+      - [0x0BFF98, sdata, Game/PHYSOBS]
+      - [0x0BFFA4, .sdata, Game/RAZCNTRL]
+      - [0x0BFFD8, sdata, Game/STATE]
+      - [0x0BFFF8, sdata, Game/VRAM]
+      - [0x0BFFFC, .sdata, Game/PSX/SUPPORT]
+      - [0x0C0000, sdata, Game/PHYSICS]
+      - [0x0C0010, sdata, Game/GLYPH]
+      - [0x0C0024, sdata, Game/MONSTER/HUMAN]
+      - [0x0C0070, sdata, Game/MONSTER/MONSENSE]
+      - [0x0C00B8, sdata, Game/MONSTER/MONSTER]
+      - [0x0C00D0, sdata, Game/MONSTER/MONTABLE]
+      - [0x0C00F0, sdata, Game/MONSTER/SLUAGH]
+      - [0x0C0118, sdata, Game/MONSTER/SOUL]
+      - [0x0C0138, sdata, Game/MONSTER/VWRAITH]
+      - [0x0C0158, sdata, Game/MONSTER/WORSHIP]
+      - [0x0C0178, sdata, Game/MONSTER/MBMISS]
+      - [0x0C0190, .sdata, Game/G2/QUATG2]
+      - [0x0C01A0, .sdata, Game/PLAN/PLANCOLL]
+      - [0x0C01B8, sdata, Game/RAZIEL/RAZIEL]
+      - [0x0C02D8, sdata, Game/UNDRWRLD]
+      - [0x0C02EC, sdata, Game/SAVEINFO]
+      - [0x0C03AC, sdata, Game/VOICEXA]
+      - [0x0C03D8, .sdata, Game/LOCAL/LOCALSTR]
+      - [0x0C03F8, .sdata, Game/MENU/MENU]
+      - [0x0C044C, sdata, Game/MENU/MENUDEFS]
+      - [0x0C0500, .sdata, Game/MENU/MENUFACE]
+
+      - {start: 0x0C05A8, type: sbss, vram: 0x800CFDA8, name: Game/DEBUG}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800CFDC8, name: Game/CAMERA}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D03C4, name: Game/COLLIDE}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D03E8, name: Game/DRAW}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D0448, name: Game/FONT}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D0C70, name: Game/GAMELOOP}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D0CC4, name: Game/GAMEPAD}
+      # sbss Game/LIGHT3D: no mapped symbols, folded into the previous subsegment
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D0DD8, name: Game/LOAD3D}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D0E80, name: Game/PSX/MAIN}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D1314, name: Game/GENERIC}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D1320, name: Game/SOUND}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D15C0, name: Game/SPLINE}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D15F8, name: Game/FX}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D1938, name: Game/MEMPACK}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D194C, name: Game/PSX/AADLIB}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D195C, name: Game/STREAM}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D2788, name: Game/STRMLOAD}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D2798, name: Game/EVENT}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D2E90, name: Game/STATE}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D3E90, name: Game/VRAM}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D4894, name: Game/PHYSICS}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D491C, name: Game/REAVER}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D4920, name: Game/GLYPH}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D4964, name: Game/MONSTER/MONSENSE}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D4A30, name: Game/G2/ANIMG2}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D51E0, name: Game/PSX/PSX_G2/MAINVM}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D51E8, name: Game/PLAN/PLANAPI}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5238, name: Game/RAZIEL/CONTROL}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5268, name: Game/RAZIEL/RAZIEL}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5A14, name: Game/UNDRWRLD}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5A24, name: Game/SAVEINFO}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5B34, name: Game/ENTRYPOINT}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5B38, name: Game/VOICEXA}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D5C60, name: Game/LOCAL/LOCALSTR}
+      - {start: 0x0C05A8, type: sbss, vram: 0x800D5C64, name: Game/MENU/MENUDEFS}
+      - {start: 0x0C05A8, type: .sbss, vram: 0x800D5C68, name: Game/MENU/MENUFACE}
+
+      - {start: 0x0C05A8, type: .bss, vram: 0x800D5C6C, name: Game/SOUND}
+      # bss Game/STRMLOAD: no mapped symbols, folded into the previous subsegment
+      - {start: 0x0C05A8, type: bss, vram: 0x800D9034, name: lib/LIBS}
+      
+  - [0x0C05A8]
