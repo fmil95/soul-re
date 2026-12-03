@@ -38,8 +38,7 @@ Message *DeMessageQueue(MessageQueue *In)
 
 void PurgeMessageQueue(MessageQueue *In)
 {
-    In->Tail = 0;
-    In->Head = 0;
+    In->Head = In->Tail = 0;
 }
 
 Message *PeekMessageQueue(MessageQueue *In)

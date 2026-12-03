@@ -120,8 +120,10 @@ void GlyphInit(Instance *instance, GameTracker *gameTracker)
     MANNA_Pos_vel = 0;
 }
 
-void GlyphCollide()
+void GlyphCollide(Instance *instance, GameTracker *gameTracker)
 {
+    (void)instance;
+    (void)gameTracker;
 }
 
 void GlyphProcess(Instance *instance, GameTracker *gameTracker)
@@ -160,9 +162,7 @@ unsigned long GlyphQuery(Instance *instance, unsigned long query)
 
 void GlyphPost(Instance *instance, unsigned long message, unsigned long messageData)
 {
-    GlyphData *data;
-
-    data = (GlyphData *)instance->extraData;
+    GlyphData *data = (GlyphData *)instance->extraData;
 
     if (message != 0x100007)
     {
@@ -191,9 +191,7 @@ void _GlyphSwitchProcess(Instance *instance, void (*process)())
 
 int GlyphIsGlyphOpen(Instance *instance)
 {
-    GlyphData *data;
-
-    data = (GlyphData *)instance->extraData;
+    GlyphData *data = (GlyphData *)instance->extraData;
 
     return data->glyph_open;
 }
@@ -225,7 +223,7 @@ int _GlyphIsAnyGlyphSet()
 
 int _GlyphCost(GlyphTuneData *glyphtunedata, int glyphNum)
 {
-    return (unsigned char)glyphtunedata->glyph_costs[glyphNum - 1];
+    return glyphtunedata->glyph_costs[glyphNum - 1];
 }
 
 void _GlyphDefaultProcess(Instance *instance, int data1, int data2)

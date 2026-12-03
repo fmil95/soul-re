@@ -84,7 +84,7 @@ void INSTANCE_Reactivate(Instance *instance)
 
 void INSTANCE_ForceActive(Instance *instance)
 {
-    if ((instance->flags2 & 0x1))
+    if (instance->flags2 & 0x1)
     {
         INSTANCE_Reactivate(instance);
     }
@@ -92,6 +92,7 @@ void INSTANCE_ForceActive(Instance *instance)
 
 void INSTANCE_DeactivatedProcess()
 {
+
 }
 
 void INSTANCE_DeactivateFarInstances(GameTracker *gameTracker)
@@ -1540,9 +1541,7 @@ void INSTANCE_Broadcast(Instance *sender, long whatAmIMask, int Message, intptr_
 
 int INSTANCE_InPlane(Instance *instance, int plane)
 {
-    int ret;
-
-    ret = 0;
+    int ret = 0;
 
     if (instance->object != NULL)
     {

@@ -226,12 +226,13 @@ void SKINNER_CalcBurrowingMove(Instance *instance, Position *position)
 
 void SKINNER_PupateEntry(Instance *instance)
 {
-    MonsterVars *mv; // not from debug symbols
+    MonsterVars *mv = (MonsterVars *)instance->extraData; // not from debug symbols
 
-    mv = (MonsterVars *)instance->extraData;
     MON_PupateEntry(instance);
+
     MON_TurnOffBodySpheres(instance);
-    mv->auxFlags |= 4;
+
+    mv->auxFlags |= 0x4;
 }
 
 void SKINNER_Pupate(Instance *instance)

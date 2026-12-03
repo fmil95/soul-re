@@ -190,14 +190,12 @@ void MON_TurnOnBodySpheres(Instance *instance)
 void MON_TurnOffAllSpheres(Instance *instance)
 {
     MON_TurnOffWeaponSpheres(instance);
-
     MON_TurnOffBodySpheres(instance);
 }
 
 void MON_TurnOnAllSpheres(Instance *instance)
 {
     MON_TurnOnWeaponSpheres(instance);
-
     MON_TurnOnBodySpheres(instance);
 }
 

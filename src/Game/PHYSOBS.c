@@ -117,7 +117,7 @@ int CheckPhysOb(Instance *instance)
 
     if (Prop != NULL)
     {
-        return (Prop->ID ^ 0xB00B) == 0;
+        return Prop->ID == 0xB00B;
     }
 
     return 0;
@@ -4969,13 +4969,9 @@ int PHYSOB_CheckSlideNormal(Instance *instance, int x, int y, evPhysicsSlideData
 
 void PHYSOB_NormalToAxis(short *x, short *y)
 {
-    int x1;
-    int y1;
+    int x1 = *x, y1 = *y;
 
-    x1 = *x;
-    y1 = *y;
-
-    if (x1 >= 1025)
+    if (x1 > 1024)
     {
         *x = 1;
     }
@@ -4988,17 +4984,16 @@ void PHYSOB_NormalToAxis(short *x, short *y)
         *x = 0;
     }
 
-    if (y1 >= 1025)
+    if (y1 > 1024)
     {
         *y = 1;
-        return;
     }
-
-    if (y1 < -1024)
+    else if (y1 < -1024)
     {
         *y = -1;
-        return;
     }
-
-    *y = 0;
+    else 
+    {
+        *y = 0;
+    }
 }

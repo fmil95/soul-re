@@ -6451,12 +6451,12 @@ int CheckHolding(Instance *instance)
 
 void DisableWristCollision(Instance *instance, int Side)
 {
-    if ((Side & 0x1))
+    if (Side & 0x1)
     {
         COLLIDE_SegmentCollisionOff(instance, 31);
     }
 
-    if ((Side & 0x2))
+    if (Side & 0x2)
     {
         COLLIDE_SegmentCollisionOff(instance, 41);
     }
@@ -6464,12 +6464,12 @@ void DisableWristCollision(Instance *instance, int Side)
 
 void EnableWristCollision(Instance *instance, int Side)
 {
-    if ((Side & 0x1))
+    if (Side & 0x1)
     {
         COLLIDE_SegmentCollisionOn(instance, 31);
     }
 
-    if ((Side & 0x2))
+    if (Side & 0x2)
     {
         COLLIDE_SegmentCollisionOn(instance, 41);
     }

@@ -210,17 +210,14 @@ void SLUAGH_DeathEntry(Instance *instance)
 
 void SLUAGH_Death(Instance *instance)
 {
-
     if (instance->flags2 & 0x10)
     {
         MON_PlayAnim(instance, MONSTER_ANIM_GENERALDEATH, 2);
     }
 
-    if (instance->flags2 & 2)
+    if (instance->flags2 & 0x2)
     {
-
-        MonsterVars *mv;
-        mv = (MonsterVars *)instance->extraData;
+        MonsterVars *mv = (MonsterVars *)instance->extraData;
 
         if (mv->enemy != NULL)
         {
@@ -237,14 +234,13 @@ void SLUAGH_Death(Instance *instance)
 
 void SLUAGH_AttackEntry(Instance *instance)
 {
+    MonsterVars *mv = (MonsterVars *)instance->extraData;
 
-    MonsterVars *mv;
-    mv = (MonsterVars *)instance->extraData;
-
-    if (mv->enemy->mirFlags & 8)
+    if (mv->enemy->mirFlags & 0x8)
     {
         MON_PlayAnim(instance, MONSTER_ANIM_SOULSUCK, 1);
-        mv->auxFlags |= 4;
+
+        mv->auxFlags |= 0x4;
         return;
     }
 

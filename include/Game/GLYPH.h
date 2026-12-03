@@ -21,7 +21,7 @@ int GlyphIsGlyphOpen(Instance *instance);
 void _GlyphGenericProcess(Instance *instance, int data1, int data2);
 void GlyphTrigger();
 void GlyphInit(Instance *instance, GameTracker *gameTracker);
-void GlyphCollide();
+void GlyphCollide(Instance *instance, GameTracker *gameTracker);
 unsigned long GlyphQuery(Instance *instance, unsigned long query);
 void GlyphPost(Instance *instance, unsigned long message, unsigned long messageData);
 

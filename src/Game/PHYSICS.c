@@ -1351,8 +1351,9 @@ int PhysicsCheckLOS(Instance *instance, intptr_t Data, int Mode)
     PCollideInfo CInfo;
 
     (void)Mode;
-    CInfo.oldPoint = (SVECTOR *)(Data + 8);
-    CInfo.newPoint = (SVECTOR *)Data;
+
+    CInfo.oldPoint = (SVECTOR*)&((evPhysicsLOSData *)Data)->origin;
+    CInfo.newPoint = (SVECTOR*)&((evPhysicsLOSData *)Data)->destination;
 
     PHYSICS_CheckLineInWorld(instance, &CInfo);
 
