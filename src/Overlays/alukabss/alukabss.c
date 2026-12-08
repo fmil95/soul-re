@@ -45,7 +45,7 @@ const MonsterFunctionTable ALUKABSS_FunctionTable =
     ALUKABSS_Message,
     ALUKABSS_StateChoiceTable,
     monVersion,
-    "Jul 14 1999"
+    OVERLAY_BUILD_DATE
 };
 
 // TODO: Delete once matched

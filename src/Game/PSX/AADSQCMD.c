@@ -101,7 +101,14 @@ void metaCmdSetTempo(AadSeqEvent *event, AadSequenceSlot *slot)
     tempo.quarterNoteTime |= event->dataByte[1] << 8;
     tempo.quarterNoteTime |= event->dataByte[2];
 
-    tempo.ppqn = slot->selectedSlotPtr->tempo.ppqn;
+    if (slot->selectedSlotPtr->tempo.ticksPerUpdate != 0)
+    {
+        tempo.ppqn = slot->selectedSlotPtr->tempo.ppqn;
+    }
+    else
+    {
+        tempo.ppqn = 480;
+    }
 
     aadSetSlotTempo(slot->selectedSlotNum, &tempo);
 }

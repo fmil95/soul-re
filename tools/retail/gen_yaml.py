@@ -66,6 +66,16 @@ def main():
     w2, w3 = struct.unpack_from('<2I', rdata, i + 8)
     bss_end_r = ((w2 & 0xFFFF) << 16) + ((w3 & 0xFFFF) - 0x10000 if w3 & 0x8000 else (w3 & 0xFFFF))
 
+    seg_over = {}
+    so = m / 'segment_overrides.txt'
+    if so.exists():
+        for l in so.read_text().splitlines():
+            l = l.split('#')[0].split()
+            if len(l) == 3: seg_over[(l[0], l[1])] = int(l[2], 16)
+    def kind(t):
+        t = t.lstrip('.')
+        return 'text' if t in ('c', '_c', 'asm', 'hasm') else t
+
     out = []
     last_bss = [0]
     for l in Path(a.proto_yaml).read_text().splitlines():
@@ -78,14 +88,13 @@ def main():
         s = s.replace('config/syms/symbol_addrs.txt', 'config/retail/symbol_addrs.txt')
         s = re.sub(r'gp_value: 0x[0-9A-Fa-f]+', 'gp_value: 0x%08X' % gp_r, s)
         s = re.sub(r'bss_size: 0x[0-9A-Fa-f]+', 'bss_size: 0x%X' % (bss_end_r - bss_r), s)
-        if keep_c is not None:
-            s = s.replace('hasm_in_src_path: True', 'hasm_in_src_path: False')
         mm = re.match(r'^(\s*- \[)0x([0-9A-Fa-f]+), *([.\w]+), *([^\]]+)\](.*)$', s)
         if mm:
             off, typ, name = int(mm.group(2), 16), mm.group(3), mm.group(4).strip()
             name = name.replace('-JLY14', '')   # prototype-only variant: retail uses the plain unit
             if keep_c is not None and name not in keep_c: typ = TYPE_ASM.get(typ, typ)
-            s = '%s0x%06X, %s, %s]%s' % (mm.group(1), offmap[off], typ, name, mm.group(5))
+            roff = seg_over.get((name, kind(typ)), offmap[off])
+            s = '%s0x%06X, %s, %s]%s' % (mm.group(1), roff, typ, name, mm.group(5))
         mm = re.match(r'^(\s*- \{start: )0x([0-9A-Fa-f]+), type: *([.\w]+), vram: 0x([0-9A-Fa-f]+), name: ([^}]+)\}(.*)$', s)
         if mm:
             typ, name = mm.group(3), mm.group(5).strip().replace('-JLY14', '')

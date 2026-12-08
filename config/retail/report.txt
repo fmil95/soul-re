@@ -93,8 +93,6 @@ VRAM_InsertionSort 0x80073C5C: inside a changed region, guessed 0x80073688 from 
 _GlyphDefaultProcess: alignment -620 overridden by code references {-584: 3}
 SAVE_DebugSaveGame 0x800B69A4: inside a changed region, guessed 0x800B6E88 from gap edge (left commented out)
 SAVE_LoadSaveGame 0x800B69AC: inside a changed region, guessed 0x800B6E90 from gap edge (left commented out)
-DUPLICATE mainMenu -> 0x800C865C clashes with gpadConfigMenu (left commented out)
-DUPLICATE pauseMenu -> 0x800C85B4 clashes with optsMenu (left commented out)
 subsegment at proto 0x0036B8 mapped from gap edge -> 0x0036C0 (check)
 subsegment at proto 0x0512FC mapped from gap edge -> 0x050E00 (check)
 subsegment at proto 0x063644 mapped from gap edge -> 0x06310C (check)

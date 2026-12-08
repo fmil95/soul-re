@@ -24,6 +24,23 @@
 #include "Game/FONT.h"
 #include "Game/SIGNAL.h"
 #include "Game/PSX/MAIN.h"
+#include "Game/STRMLOAD.h"
+#include "Game/VOICEXA.h"
+
+void INSTANCE_ClearTfaces(Instance *instance)
+{
+    instance->oldWaterFace = NULL;
+    instance->waterFace = NULL;
+    instance->waterFaceTerrain = NULL;
+
+    instance->tface = NULL;
+    instance->oldTFace = NULL;
+    instance->tfaceLevel = NULL;
+
+    instance->cachedTFace = -1;
+    instance->cachedBSPTree = 0;
+    instance->cachedTFaceLevel = NULL;
+}
 
 void INSTANCE_Deactivate(Instance *instance)
 {
@@ -50,8 +67,7 @@ void INSTANCE_Deactivate(Instance *instance)
             G2Anim_Free(&instance->anim);
         }
 
-        instance->waterFace = NULL;
-        instance->waterFaceTerrain = NULL;
+        INSTANCE_ClearTfaces(instance);
     }
 }
 
@@ -206,9 +222,9 @@ void INSTANCE_InitInstanceList(InstanceList *list, InstancePool *pool)
 {
     long i;
 
-    pool->numFreeInstances = 60;
+    pool->numFreeInstances = MAX_INSTANCES;
 
-    for (i = 1; i < 59; i++)
+    for (i = 1; i < (MAX_INSTANCES - 1); i++)
     {
         pool->instance[i].next = &pool->instance[i + 1];
         pool->instance[i].prev = &pool->instance[i - 1];
@@ -217,8 +233,8 @@ void INSTANCE_InitInstanceList(InstanceList *list, InstancePool *pool)
     pool->instance[0].next = &pool->instance[1];
     pool->instance[0].prev = NULL;
 
-    pool->instance[59].prev = &pool->instance[58];
-    pool->instance[59].next = NULL;
+    pool->instance[MAX_INSTANCES - 1].prev = &pool->instance[MAX_INSTANCES - 2];
+    pool->instance[MAX_INSTANCES - 1].next = NULL;
 
     pool->first_free = &pool->instance[0];
 
@@ -382,16 +398,6 @@ void INSTANCE_ReallyRemoveInstance(InstanceList *list, Instance *instance, long 
     if ((instance->object->animList != NULL) && (!(instance->object->oflags2 & 0x40000000)))
     {
         G2Anim_Free(&instance->anim);
-    }
-
-    if (instance->shadow0 != NULL)
-    {
-        ((LightInstance *)(instance->shadow0))->radius = 0;
-    }
-
-    if (instance->shadow1 != NULL)
-    {
-        ((LightInstance *)(instance->shadow1))->radius = 0;
     }
 
     if ((instance->object->oflags2 & 0x4))
@@ -1185,6 +1191,11 @@ void INSTANCE_ProcessFunctions(InstanceList *instanceList)
     {
         gameTrackerX.streamFlags |= 0x4;
     }
+
+    if (VOICEXA_IsPlayingOrPaused() != 0)
+    {
+        gameTrackerX.streamFlags |= 0x4;
+    }
 }
 
 Instance *INSTANCE_BirthObject(Instance *parent, Object *object, int modelNum)
@@ -1711,7 +1722,9 @@ Instance *INSTANCE_IntroduceSavedInstance(SavedIntro *savedIntro, StreamUnit *st
         memcpy(savedName, savedIntro->name, 8);
         savedName[8] = '\0';
         LOAD_SetSearchDirectory(savedIntro->birthUnitID);
+        func_8005FB28();
         objectTracker = STREAM_GetObjectTracker(savedName);
+        STREAM_NextLoadAsNormal();
         LOAD_SetSearchDirectory(0);
 
         if (objectTracker != NULL)

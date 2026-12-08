@@ -38,7 +38,6 @@ static SavedBasic *bufferSavedIntroArray[64];
 
 long DoMainMenu;
 
-
 void SAVE_GetInstanceRotation(Instance *instance, SmallRotation *vector)
 {
     evPositionData *rotation;
@@ -70,7 +69,7 @@ void SAVE_ClearMemory(GameTracker *gameTracker)
     savedInfoTracker.InfoStart = &buffer[the_header_size];
     savedInfoTracker.InfoEnd = &buffer[the_header_size];
 
-    savedInfoTracker.EndOfMemory = &buffer[SAVE_DATABYTES];
+    savedInfoTracker.EndOfMemory = &buffer[SAVE_DATABYTES - 4];
 
     memset(&savedInfoTracker.MemoryCardBuffer[the_header_size], 0, SAVE_DATABYTES - the_header_size);
 
@@ -216,7 +215,7 @@ long SAVE_SaveableInstance(Instance *instance)
         result = SAVED_ID_NONE;
     }
 
-    if (result == SAVED_ID_INSTANCE && instance->currentStreamUnitID == instance->birthStreamUnitID && instance->introUniqueID < 8192)
+    if (result == SAVED_ID_INSTANCE && instance->currentStreamUnitID == instance->birthStreamUnitID && instance->introUniqueID < 8192 && instance->intro != NULL)
     {
         result = SAVED_ID_EVENT;
     }
@@ -938,7 +937,7 @@ void SAVE_UpdateGlobalSaveTracker()
 
     memcpy(&GlobalSave->sound, &gameTrackerX.sound, sizeof(gSoundData));
 
-    GlobalSave->saveVersion = 21793;
+    GlobalSave->saveVersion = 21796;
 
     if (GAMEPAD_DualShockEnabled() != 0)
     {
@@ -952,9 +951,9 @@ void SAVE_UpdateGlobalSaveTracker()
 
 void SAVE_RestoreGlobalSaveTracker()
 {
-    if (GlobalSave->saveVersion != 21793)
+    if (GlobalSave->saveVersion != 21796)
     {
-        DEBUG_FatalError("error: old save game\n");
+        SAVE_ClearMemory(&gameTrackerX);
     }
     else
     {
@@ -1032,22 +1031,8 @@ void SAVE_RestoreGame()
     GAMELOOP_RequestLevelChange("under", 1, &gameTrackerX);
 }
 
-void SAVE_DebugSaveGame()
-{
-}
-
-void SAVE_LoadSaveGame()
-{
-    gameTrackerX.streamFlags |= 0x200000;
-
-    GAMELOOP_RequestLevelChange("under", 1, &gameTrackerX);
-
-    gameTrackerX.gameMode = 0;
-}
-
 long SAVE_SizeOfFreeSpace()
 {
     return savedInfoTracker.EndOfMemory - savedInfoTracker.InfoEnd;
 }
-
 char monVersion[] = "Jun 30 1999";

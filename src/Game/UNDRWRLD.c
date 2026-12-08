@@ -12,6 +12,7 @@
 #include "Game/SIGNAL.h"
 #include "Game/STREAM.h"
 #include "Game/PSX/MAIN.h"
+#include "Game/FX.h"
 
 static UW_ScreenXY *ScreenMorphArray = NULL;
 
@@ -32,6 +33,9 @@ static inline int UNDRWRLD_GetDispPage()
 
 void UNDERWORLD_StartProcess()
 {
+    FX_Start_Snow(0);
+    FX_Start_Rain(0);
+
     INSTANCE_Post(gameTrackerX.playerInstance, 0x40001, 0);
 
     STREAM_DumpAllLevels(gameTrackerX.playerInstance->currentStreamUnitID, 1);

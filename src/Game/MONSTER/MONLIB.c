@@ -1431,7 +1431,7 @@ void MON_CheckEnvironment(Instance *instance)
 
                     if ((result != 0) && (!(result & mv->avoidMask)))
                     {
-                        instance->position = instance->oldPos;
+                        STREAM_SetInstancePosition(instance, (evPositionData *)&instance->oldPos);
 
                         mv->mvFlags |= 0x2;
                     }
@@ -2442,6 +2442,8 @@ void MON_GetSaveInfo(Instance *instance, MonsterSaveInfo *saveData)
         instance->flags2 &= ~0x40;
 
         mv->soulID = ~0x80000000;
+
+        mv->mvFlags |= 0x200;
     case 23:
         if (mv->causeOfDeath == MONSTER_CAUSEOFDEATH_IMPALE)
         {
@@ -2633,7 +2635,6 @@ int MON_ShouldIFireAtTarget(Instance *instance, MonsterIR *target)
     }
     return 0;
 }
-
 
 int MON_ShouldIFlee(Instance *instance)
 {
@@ -3040,7 +3041,10 @@ int MON_ReachableIntro(Instance *instance, Position *pos, Position *introPos, Ro
 
         if (abs(newZVel) < mv->subAttr->maxSpikeVertSpeed)
         {
-            instance->rotation.z = angle2;
+            if (introRot != NULL)
+            {
+                instance->rotation.z = angle2;
+            }
 
             PhysicsSetVelFromZRot(instance, angle, newFVel);
 

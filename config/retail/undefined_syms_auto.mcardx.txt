@@ -1,0 +1,8 @@
+monVersion = 0x800CFBA0;
+D_8800516C = 0x8800516C;
+D_88005A82 = 0x88005A82;
+D_88005CA7 = 0x88005CA7;
+D_A000DF80 = 0xA000DF80;
+D_A000DFAC = 0xA000DFAC;
+/* D_8800577C - 'a' * 16 (the slot-name table indexed by the ASCII slot letter) */
+D_88005430 = 0x88005430;

@@ -48,7 +48,7 @@ segments:
     bss_size: 0x8
     bss_contains_common: True
     subsegments:
-      - [0x000000, .rodata, Overlays/skinbos/skinbos]
-      - [0x00009C, _c, Overlays/skinbos/skinbos]
-      - [0x002D90, .data, Overlays/skinbos/skinbos]
+      - [0x000000, .rodata, Overlays/skinbos/skinbos-JLY14]
+      - [0x00009C, _c, Overlays/skinbos/skinbos-JLY14]
+      - [0x002D90, .data, Overlays/skinbos/skinbos-JLY14]
   - [0x002E20]

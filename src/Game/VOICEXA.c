@@ -463,3 +463,12 @@ int VOICEXA_IsPlaying()
         return 0;
     }
 }
+
+int VOICEXA_IsPlayingOrPaused()
+{
+    XAVoiceTracker *vt;
+
+    vt = &voiceTracker;
+
+    return (vt->voiceStatus != 0) || (vt->cdStatus != 0);
+}

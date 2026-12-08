@@ -4756,10 +4756,13 @@ void FX_UpdateInstanceWaterSplit(Instance *instance)
         instance->halvePlane.flags &= ~0x2;
     }
 
-    instance->oldWaterFace = instance->waterFace;
+    if ((instance != gameTrackerX.playerInstance) || (instance->cachedTFace == -1))
+    {
+        instance->oldWaterFace = instance->waterFace;
 
-    instance->waterFace = NULL;
-    instance->waterFaceTerrain = NULL;
+        instance->waterFace = NULL;
+        instance->waterFaceTerrain = NULL;
+    }
 }
 
 void FX_GetPlaneEquation(SVector *normal, SVector *poPlane, PlaneConstants *plane)
@@ -5542,7 +5545,6 @@ void FX_DrawFlash(FXFlash *flash)
 
     FX_DrawScreenPoly(transtype, color, 5);
 }
-
 
 void FX_RelocateGeneric(Object *object, long offset)
 {

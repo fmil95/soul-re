@@ -530,7 +530,7 @@ void MON_Dead(Instance *instance)
             INSTANCE_Post(instance, 0x100000D, 0);
         }
     }
-} 
+}
 
 void MON_MissileHitEntry(Instance *instance)
 {
@@ -672,7 +672,6 @@ void MON_LandOnFeetEntry(Instance *instance)
     instance->zVel = 0;
     instance->checkMask &= ~0x20;
 }
-
 
 void MON_LandOnFeet(Instance *instance)
 {
@@ -1643,7 +1642,6 @@ void MON_AttackEntry(Instance *instance)
     mv->generalTimer = MON_GetTime(instance) + ((signed char)attack->turnFrames * 0x21);
 }
 
-
 void MON_Attack(Instance *instance)
 {
 
@@ -2093,6 +2091,9 @@ void MON_PursueEntry(Instance *instance)
     mv->mvFlags &= ~0x20000;
 }
 
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/nonmatchings/Game/MONSTER/MONSTER", MON_Pursue);
+#else
 void MON_Pursue(Instance *instance)
 {
     MonsterVars *mv; 
@@ -2262,7 +2263,13 @@ void MON_Pursue(Instance *instance)
 
             break;
         case 2:
-            if (pursueType == 1) 
+            if (mv->enemy->distance < mv->subAttr->combatAttributes->combatRange)
+            {
+                state = MONSTER_STATE_COMBAT;
+                break;
+            }
+
+            if (pursueType == 1)
             {
                 mv->validUnits[0] = 0;
             }
@@ -2272,9 +2279,15 @@ void MON_Pursue(Instance *instance)
         case 0:
             break;
         case 3:
-            state = MONSTER_STATE_IDLE;
+            if (mv->subAttr->combatAttributes->combatRange < mv->enemy->distance)
+            {
+                state = MONSTER_STATE_IDLE;
+            }
+            else
+            {
+                state = MONSTER_STATE_COMBAT;
+            }
 
-            do {} while (0); // garbage code for reordering
             break;
         }
 
@@ -2295,6 +2308,7 @@ void MON_Pursue(Instance *instance)
         }
     }
 }
+#endif
 
 void MON_WanderEntry(Instance *instance)
 {

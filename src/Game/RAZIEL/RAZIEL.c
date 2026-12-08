@@ -288,7 +288,14 @@ void StateInitIdle(CharacterState *In, int CurrentSection, intptr_t Ptr)
         }
         else if (data->mode == 1)
         {
-            G2EmulationSwitchAnimation(In, CurrentSection, 55, 0, data->frames, 2);
+            if (CurrentSection != 2)
+            {
+                G2EmulationSwitchAnimation(In, CurrentSection, 55, 0, data->frames, 2);
+            }
+            else
+            {
+                G2EmulationSwitchAnimation(In, CurrentSection, 0, 0, data->frames, 2);
+            }
         }
     }
     else
@@ -674,6 +681,8 @@ void StateHandlerLookAround(CharacterState *In, int CurrentSection, intptr_t Dat
                 G2Anim_EnableController(&instance->anim, 14, G2ANIM_CTRLRTYPE_ADD_LOCALROT);
 
                 ControlFlag = 0x8001008;
+
+                CAMERA_SetLookFocusAndBase(gameTrackerX.playerInstance, &theCamera.targetFocusPoint);
             }
 
             if (G2EmulationQueryAnimation(In, CurrentSection) == 24)
@@ -700,7 +709,7 @@ void StateHandlerLookAround(CharacterState *In, int CurrentSection, intptr_t Dat
             int message;
             int messageData;
 
-            if (StateHandlerDecodeHold(&message, &messageData) != 0)
+            if ((StateHandlerDecodeHold(&message, &messageData) != 0) && ((unsigned int)message != 0x80000000))
             {
                 if ((message == 0x80000) && (CurrentSection == 0))
                 {
@@ -1683,6 +1692,11 @@ void StateHandlerMove(CharacterState *In, int CurrentSection, intptr_t Data)
                     if (CurrentSection == 0)
                     {
                         StateSwitchStateCharacterData(In, StateHandlerStopMove, data);
+
+                        if ((PadData[0] & RazielCommands[6]))
+                        {
+                            EnMessageQueueData(&In->SectionList[0].Defer, 0x80000008, 0);
+                        }
                     }
                 }
             }
@@ -1885,6 +1899,13 @@ void StateHandlerStopMove(CharacterState *In, int CurrentSection, intptr_t Data)
                 }
 
                 StateSwitchStateCharacterData(In, StateHandlerCompression, 0);
+            }
+
+            break;
+        case 0x80000008:
+            if (CurrentSection == 0)
+            {
+                StateSwitchStateCharacterData(In, StateHandlerCrouch, 1);
             }
 
             break;
@@ -2433,6 +2454,12 @@ void StateHandlerBlock(CharacterState *In, int CurrentSection, intptr_t Data)
                     FX_StartPassthruFX(In->CharacterInstance, EdgeData->Normal1, EdgeData->Delta);
 
                     In->SectionList[CurrentSection].Data1 = 1;
+
+                    PhysicsMode = 3;
+
+                    SetPhysics(In->CharacterInstance, 0, 0, 0, 0);
+
+                    ControlFlag &= ~0x8;
                 }
             }
 
@@ -2441,6 +2468,7 @@ void StateHandlerBlock(CharacterState *In, int CurrentSection, intptr_t Data)
         case 0x4000001:
         case 0x4010200:
         case 0x80000000:
+        case 0x80000008:
             break;
         default:
             DefaultStateHandler(In, CurrentSection, Data);
@@ -3072,6 +3100,8 @@ void StateHandlerBreakOff(CharacterState *In, int CurrentSection, intptr_t Data)
     int action;
     int condition;
     Instance *Inst;
+
+    gameTrackerX.streamFlags |= 0x4;
 
     while ((Ptr = PeekMessageQueue(&In->SectionList[CurrentSection].Event)) != NULL)
     {
@@ -4197,8 +4227,6 @@ void StateHandlerGlyphs(CharacterState *In, int CurrentSection, intptr_t Data)
             if ((In->SectionList[CurrentSection].Data1 != 0) && (CurrentSection == 0))
             {
                 INSTANCE_Post(Raziel.GlyphSystem, 0x80000000, 0);
-
-                PurgeMessageQueue(&In->SectionList[CurrentSection].Event);
             }
 
             break;
@@ -4824,7 +4852,7 @@ unsigned long RazielQuery(Instance *instance, unsigned long Query)
 {
     Normal *Ptr;
     unsigned long ability;
-    PlayerSaveData data;
+    PlayerSaveData *data;
     evShadowSegmentData *shadowData;
     int temp; // not from decls.h
 
@@ -4896,7 +4924,7 @@ unsigned long RazielQuery(Instance *instance, unsigned long Query)
     case 19:
         temp = STREAM_GetLevelWithID(instance->currentStreamUnitID)->unitFlags;
 
-        ability = Raziel.Abilities & 0x1FC0000;
+        ability = (Raziel.Abilities | debugRazielFlags3) & 0x1FC0000;
 
         if (((temp & 0x800)) || (RAZIEL_OkToShift() == 0))
         {
@@ -4910,19 +4938,21 @@ unsigned long RazielQuery(Instance *instance, unsigned long Query)
 
         return ability;
     case 24:
-        temp = SetControlSaveDataData(sizeof(PlayerSaveData), &data);
+        data = (PlayerSaveData *)CIRC_Alloc(sizeof(PlayerSaveData));
 
-        data.abilities = Raziel.Abilities;
+        temp = SetControlSaveDataData(sizeof(PlayerSaveData), data);
 
-        data.currentPlane = Raziel.CurrentPlane;
+        data->abilities = Raziel.Abilities;
 
-        data.healthScale = Raziel.HealthScale;
-        data.healthBalls = Raziel.HealthBalls;
+        data->currentPlane = Raziel.CurrentPlane;
 
-        data.manaBalls = Raziel.GlyphManaBalls;
-        data.manaMax = Raziel.GlyphManaMax;
+        data->healthScale = Raziel.HealthScale;
+        data->healthBalls = Raziel.HealthBalls;
 
-        data.playerEventHistory = Raziel.playerEventHistory;
+        data->manaBalls = Raziel.GlyphManaBalls;
+        data->manaMax = Raziel.GlyphManaMax;
+
+        data->playerEventHistory = Raziel.playerEventHistory;
 
         return temp;
     case 31:
@@ -4932,6 +4962,11 @@ unsigned long RazielQuery(Instance *instance, unsigned long Query)
     case 45:
         return Raziel.GlyphManaMax;
     case 34:
+        if (!(PadData[0] & RazielCommands[7]))
+        {
+            return (unsigned long)Raziel.Senses.LastAutoFace;
+        }
+
         if ((Raziel.Senses.EngagedMask & 0x40))
         {
             return (unsigned long)Raziel.Senses.EngagedList[6].instance;
@@ -4961,6 +4996,8 @@ unsigned long RazielQuery(Instance *instance, unsigned long Query)
         return (unsigned long)razGetHeldItem();
     case 46:
         return Raziel.invincibleTimer;
+    case 48:
+        return Raziel.returnState == StateHandlerPuppetShow;
     }
 
     return 0;
@@ -5247,6 +5284,13 @@ void RazielPost(Instance *instance, unsigned long Message, uintptr_t Data)
 
             heldWeapon = razGetHeldWeapon();
 
+            Raziel.puppetHint = HINT_GetCurrentHint();
+
+            if (Raziel.puppetHint != -1)
+            {
+                HINT_KillSpecificHint(Raziel.puppetHint);
+            }
+
             if ((heldWeapon != NULL) && (heldWeapon != Raziel.soulReaver))
             {
                 razSetFadeEffect(0, 4096, 10);
@@ -5255,6 +5299,8 @@ void RazielPost(Instance *instance, unsigned long Message, uintptr_t Data)
         else
         {
             Instance *heldWeapon;
+
+            Raziel.returnState = StateHandlerIdle;
 
             Raziel.Senses.Flags &= ~0x10;
 
@@ -5276,6 +5322,11 @@ void RazielPost(Instance *instance, unsigned long Message, uintptr_t Data)
             if ((heldWeapon != NULL) && (heldWeapon != Raziel.soulReaver))
             {
                 razSetFadeEffect(4096, 0, 10);
+            }
+
+            if (Raziel.puppetHint != -1)
+            {
+                HINT_StartHint(Raziel.puppetHint);
             }
         }
 
@@ -6214,7 +6265,7 @@ int GetControllerMessages(long *controlCommand)
         EnMessageQueueData(&Raziel.padCommands, 0x20000020, 0);
     }
 
-    if ((controlCommand[1] & RazielCommands[0]))
+    if (((controlCommand[1] & RazielCommands[0])) && (STREAM_IsMorphInProgress() == 0))
     {
         EnMessageQueueData(&Raziel.padCommands, 0x80000010, 0);
     }
@@ -6278,8 +6329,6 @@ void RazielAdditionalCollide(Instance *instance, GameTracker *gameTracker)
         instance->oldTFace = NULL;
         instance->tface = NULL;
         instance->tfaceLevel = NULL;
-        instance->waterFace = NULL;
-        instance->waterFaceTerrain = NULL;
     }
 
     if (((ControlFlag & 0x400)) && (Raziel.Senses.heldClass != 0x3))
@@ -6340,6 +6389,11 @@ void RazielAdditionalCollide(Instance *instance, GameTracker *gameTracker)
         if (swimData->rc & 0x20 && Inst != NULL && INSTANCE_Query(Inst, queryPhysicalClass) == 3)
         {
             G2Anim_SetSpeedAdjustment(&instance->anim, 4096);
+        }
+
+        if ((PhysicsMode == 5) && (instance->zVel < 0) && ((swimData->WaterDepth - swimData->Depth) > -150))
+        {
+            ResetPhysics(instance, 0);
         }
     }
     else
@@ -6634,7 +6688,6 @@ void RazielInit(Instance *instance, GameTracker *gameTracker)
     instance->offset.z = 0;
 
     instance->currentMainState = 0;
-    instance->currentSubState = 0;
 
     instance->matrix = NULL;
 
@@ -6821,6 +6874,11 @@ long RAZIEL_OkToLookAround(Instance *playerInstance)
 
     if (((Raziel.Senses.Flags & 0x4)) && ((Raziel.State.SectionList[0].Process == StateHandlerIdle) || (Raziel.State.SectionList[0].Process == StateHandlerThrow2)))
     {
+        if (Raziel.State.SectionList[0].Process == StateHandlerIdle)
+        {
+            return G2EmulationQueryAnimation(&Raziel.State, 0) == 0;
+        }
+
         return 1;
     }
 

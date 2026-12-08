@@ -181,6 +181,33 @@ def main():
             if ad + int(sz.group(1), 0) > nxt:
                 l = re.sub(r'\s*size:(0x[0-9A-Fa-f]+|\d+)', '', l)
         lines[i] = l
+    # hand-resolved symbols (config/retail/symbol_overrides.txt)
+    ov = Path(a.out) / 'symbol_overrides.txt'
+    if ov.exists():
+        force, drop = {}, set()
+        for l in ov.read_text().splitlines():
+            l = l.split('//')[0].strip()
+            if l.startswith('!'): drop.add(l[1:].strip())
+            elif '=' in l:
+                n, v = l.rstrip(';').split('=')
+                force[n.strip()] = int(v.strip(), 16)
+        forced_addrs = set(force.values())
+        placed = set()
+        for i, l in enumerate(lines):
+            raw = re.sub(r'^// (DUPLICATE|GUESSED|UNMAPPED) ', '', l)
+            mm = sym_re.match(raw)
+            if not mm: continue
+            n = mm.group(1)
+            if n in drop or (n not in force and int(mm.group(2), 16) in forced_addrs):
+                lines[i] = '// OVERRIDDEN ' + raw
+            elif n in force:
+                lines[i] = '%-40s = 0x%08X;%s' % (n, force[n], raw[mm.end():])
+                placed.add(n)
+        # names absent from the prototype (retail-only functions/data) are added as new symbols
+        for n, ad in force.items():
+            if n not in placed:
+                lines.append('%-40s = 0x%08X; // retail only' % (n, ad))
+                syms.append((n, None, None))
     # two names must not land on the same retail address unless they shared one in the prototype
     seen, proto_addr = {}, {n: ad for n, ad, _ in syms}
     for i, l in enumerate(lines):

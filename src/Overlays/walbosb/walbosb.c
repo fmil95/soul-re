@@ -42,7 +42,7 @@ const MonsterFunctionTable WALBOSB_FunctionTable =
     WALBOSB_Message,
     WALBOSB_StateChoiceTable,
     monVersion,
-    "Jul 14 1999"
+    OVERLAY_BUILD_DATE
 };
 
 // TODO: Delete once matched
@@ -692,6 +692,7 @@ void WALBOSB_Init(Instance *instance)
             vars->pitch = 0;
             vars->tauntState = 0;
             vars->abortedAttacks = 0;
+            vars->autofaceInst = NULL;
             WALBOSB_AutofaceMarker(instance);
             WALBOSB_SetAutofacePos(instance);
         }

@@ -17,6 +17,5 @@ ObjectFunc objectFunc[/*8*/] =
     { "physical", InitPhysicalObject, ProcessPhysicalObject, CollidePhysicalObject, (void *)PhysicalObjectQuery, PhysicalObjectPost, NULL, PhysicalRelocateTune, NULL },
     { "monster_", MonsterInit, MonsterProcess, MonsterCollide, (void *)MonsterQuery, MonsterMessage, MonsterAdditionalCollide, MonsterRelocateTune, MonsterRelocateInstanceObject },
     { "particle", NULL, NULL, NULL, NULL, NULL, NULL, FX_RelocateGeneric, NULL },
-    { "litshaft", LitShaftInit, NULL, NULL, NULL, NULL, NULL, NULL, NULL },
     { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL },
 };

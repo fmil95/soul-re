@@ -16,6 +16,7 @@ void STREAM_RelocateInstance(Instance *instance, SVector *offset);
 void MORPH_SetupInstanceFlags(Instance *instance);
 void STREAM_SetInstancePosition(Instance *instance, evPositionData *data);
 StreamUnit *STREAM_GetStreamUnitWithID(long id);
+StreamUnit *STREAM_GetStreamUnitWithName(char *name); // retail only
 ObjectTracker *STREAM_GetObjectTracker(char *name);
 StreamUnit *FindStreamUnitFromLevel(Level *level);
 int STREAM_IsSpecialMonster(char *name);

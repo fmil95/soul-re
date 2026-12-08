@@ -83,6 +83,8 @@ void WCBEGG_Process(Instance *instance, GameTracker *gameTracker)
 
     if (instance->collideFunc == WCBEGG_Collide && instance->LinkParent == gameTrackerX.playerInstance)
     {
+        ((PhysObData *)instance->extraData)->Mode &= ~0x10;
+
         instance->collideFunc = WCBEGG_ExplodeCollide;
     }
 
@@ -149,6 +151,8 @@ void WCBEGG_ExplodeProcess(Instance *instance, GameTracker *gameTracker)
 
     if ((instance->collideFunc == WCBEGG_Collide) && (instance->LinkParent == gameTrackerX.playerInstance))
     {
+        data->Mode &= ~0x10;
+
         instance->collideFunc = WCBEGG_ExplodeCollide;
     }
 
@@ -338,17 +342,26 @@ void WCBEGG_Collide(Instance *instance, GameTracker *gameTracker)
 {
     CollideInfo *collideInfo;
     Instance *inst1;
+    PhysObData *data; // not from decls.h
 
     collideInfo = (CollideInfo *)instance->collideInfo;
 
-    if (((unsigned char)collideInfo->type1 != 1) || (inst1 = (Instance *)collideInfo->inst1, strcmpi(inst1->object->name, "walboss_") != 0))
+    data = (PhysObData *)instance->extraData;
+
+    if (((unsigned char)collideInfo->type1 == 1) && (inst1 = (Instance *)collideInfo->inst1, strcmpi(inst1->object->name, "walboss_") == 0))
+    {
+        CollidePhysicalObject(instance, gameTracker);
+    }
+    else
     {
         TurnOffCollisionPhysOb(instance, 7);
 
+        CollidePhysicalObject(instance, gameTracker);
+
+        data->Mode &= ~0x10;
+
         instance->collideFunc = WCBEGG_ExplodeCollide;
     }
-
-    CollidePhysicalObject(instance, gameTracker);
 }
 
 long WALBOSC_AnimCallback(G2Anim *anim, int sectionID, G2AnimCallbackMsg message, long messageDataA, long messageDataB, Instance *instance)

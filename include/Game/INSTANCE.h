@@ -3,6 +3,7 @@
 
 #include "common.h"
 
+void INSTANCE_ClearTfaces(Instance *instance); // retail only 
 void INSTANCE_UpdateFamilyStreamUnitID(Instance *instance);
 Instance *INSTANCE_Find(long introUniqueID);
 Instance *INSTANCE_IntroduceInstance(Intro *intro, short streamUnitID);

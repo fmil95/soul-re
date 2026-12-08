@@ -157,9 +157,9 @@ void SOUL_MovePastWall(Instance *instance, Instance *sucker)
     MATRIX *to;
     MATRIX *from;
 
-    from = sucker->matrix;
+    from = &sucker->matrix[2];
 
-    to = instance->matrix;
+    to = &instance->matrix[2];
 
     oldPos.x = from->t[0];
     oldPos.y = from->t[1];
@@ -169,18 +169,23 @@ void SOUL_MovePastWall(Instance *instance, Instance *sucker)
     newPos.y = to->t[1];
     newPos.z = to->t[2];
 
-    pcollideInfo.newPoint = (SVECTOR *)&newPos;
-    pcollideInfo.oldPoint = (SVECTOR *)&oldPos;
+    SUB_SVEC(Position, &delta, Position, &newPos, Position, &oldPos);
 
-    PHYSICS_CheckLineInWorld(instance, &pcollideInfo);
+    if (((delta.x * instance->xVel) + (delta.y * instance->yVel) + (delta.z * instance->zVel)) > 100)
+    {
+        pcollideInfo.newPoint = (SVECTOR *)&newPos;
+        pcollideInfo.oldPoint = (SVECTOR *)&oldPos;
 
-    SUB_SVEC(Position, &delta, Position, &newPos, Position, &instance->position);
+        PHYSICS_CheckLineInWorld(instance, &pcollideInfo);
 
-    COLLIDE_UpdateAllTransforms(instance, (SVECTOR *)&delta);
+        SUB_SVEC(Position, &delta, Position, &newPos, Position, &instance->position);
 
-    COLLIDE_MoveAllTransforms(instance, &delta);
+        COLLIDE_UpdateAllTransforms(instance, (SVECTOR *)&delta);
 
-    instance->position = newPos;
+        COLLIDE_MoveAllTransforms(instance, &delta);
+
+        instance->position = newPos;
+    }
 }
 
 void SOUL_Init(Instance *instance)

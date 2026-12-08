@@ -12,7 +12,6 @@
 
 static LoadStatus loadStatus;
 
-long crap1;
 
 void LOAD_InitCd()
 {
@@ -31,8 +30,6 @@ void LOAD_CdSeekCallback(unsigned char intr, unsigned char *result)
     if (loadStatus.state == 1)
     {
         loadStatus.state = 2;
-
-        crap1 = (GetRCnt(0xF2000000) & 0xFFFF) | (gameTimer << 16);
     }
 }
 
@@ -104,6 +101,7 @@ void LOAD_CdReadReady(unsigned char intr, unsigned char *result)
     static int crap;
 
     (void)result;
+    (void)crap;
 
     if (loadStatus.state == 2)
     {
@@ -152,25 +150,8 @@ void LOAD_CdReadReady(unsigned char intr, unsigned char *result)
         else if (intr == 5)
         {
             loadStatus.state = 6;
-
-            loadStatus.currentQueueFile.readStatus = 4;
-        }
-        else
-        {
-            printf("something %x\n", intr);
         }
     }
-
-    if (crap1 != 0)
-    {
-        loadStatus.seekTime = TIMER_TimeDiff(crap1);
-
-        crap1 = 0;
-    }
-
-    loadStatus.sectorTime = TIMER_TimeDiff(crap);
-
-    crap = (GetRCnt(0xF2000000) & 0xFFFF) | (gameTimer << 16);
 }
 
 void LOAD_UpdateCheckSum(long bytes)
@@ -286,11 +267,6 @@ void LOAD_SetupFileToDoBufferedCDReading()
 
 void LOAD_ProcessReadQueue()
 {
-    if (gameTrackerX.debugFlags < 0)
-    {
-        FONT_Print("CD St %d LS %d sk %d tm %d rd %d cs %d\n", loadStatus.currentQueueFile.readStatus, loadStatus.state, loadStatus.seekTime, loadStatus.sectorTime, loadStatus.currentQueueFile.readCurSize, loadStatus.currentSector);
-    }
-
     switch (loadStatus.currentQueueFile.readStatus)
     {
     case 3:
@@ -317,7 +293,7 @@ void LOAD_ProcessReadQueue()
 
         cdWaitTimeDiff = TIMER_GetTimeMS() - loadStatus.cdWaitTime;
 
-        if (cdWaitTimeDiff > 8400)
+        if ((cdWaitTimeDiff > 16800) || (loadStatus.state == 6))
         {
             if ((loadStatus.currentQueueFile.readStatus == 3) || (loadStatus.currentQueueFile.readStatus == 6))
             {
@@ -513,7 +489,7 @@ int LOAD_SetupFileInfo(NonBlockLoadEntry *loadEntry)
     {
         if (loadEntry->dirHash == loadStatus.bigFile.currentDirID)
         {
-            DEBUG_FatalError("CD ERROR: File %s does not exist\n", loadEntry->fileName);
+            DEBUG_FatalError("CD ERROR: File %x does not exist\n", loadEntry->fileHash);
         }
 
         return 0;
@@ -528,24 +504,7 @@ int LOAD_SetupFileInfo(NonBlockLoadEntry *loadEntry)
     return 1;
 }
 
-void LOAD_NonBlockingReadFile(NonBlockLoadEntry *loadEntry)
-{
-    if (LOAD_SetupFileInfo(loadEntry) != 0)
-    {
-        if (loadEntry->loadAddr == NULL)
-        {
-            loadEntry->loadAddr = (long *)MEMPACK_Malloc(loadEntry->loadSize, loadEntry->memType);
-        }
-
-        LOAD_CdReadFromBigFile(loadEntry->filePos, (uintptr_t *)loadEntry->loadAddr, loadEntry->loadSize, loadEntry->checksumType, loadEntry->checksum);
-
-        loadStatus.changeDir = 0;
-    }
-    else
-    {
-        loadStatus.changeDir = 1;
-    }
-}
+static char HashExtensions[7][4] = {"drm", "crm", "tim", "smp", "snd", "smf", "snf"};
 
 void LOAD_CD_ReadPartOfFile(NonBlockLoadEntry *loadEntry)
 {
@@ -582,8 +541,6 @@ void LOAD_CD_ReadPartOfFile(NonBlockLoadEntry *loadEntry)
         loadStatus.changeDir = 1;
     }
 }
-
-static char HashExtensions[7][4] = {"drm", "crm", "tim", "smp", "snd", "smf", "snf"};
 
 long LOAD_HashName(char *string)
 {
@@ -762,6 +719,35 @@ long LOAD_DoesFileExist(char *fileName)
     return temp;
 }
 
+void LOAD_NonBlockingReadFile(NonBlockLoadEntry *loadEntry)
+{
+    if (LOAD_SetupFileInfo(loadEntry) != 0)
+    {
+        if (loadEntry->loadAddr == NULL)
+        {
+            if (loadEntry->mallocFailOk != 0)
+            {
+                loadEntry->loadAddr = (long *)MEMPACK_MallocFailOk(loadEntry->loadSize, loadEntry->memType);
+            }
+            else
+            {
+                loadEntry->loadAddr = (long *)MEMPACK_Malloc(loadEntry->loadSize, loadEntry->memType);
+            }
+        }
+
+        if (loadEntry->loadAddr != NULL)
+        {
+            LOAD_CdReadFromBigFile(loadEntry->filePos, (uintptr_t *)loadEntry->loadAddr, loadEntry->loadSize, loadEntry->checksumType, loadEntry->checksum);
+        }
+
+        loadStatus.changeDir = 0;
+    }
+    else
+    {
+        loadStatus.changeDir = 1;
+    }
+}
+
 void LOAD_LoadTIM(intptr_t *addr, long x_pos, long y_pos, long clut_x, long clut_y)
 {
     RECT rect;
@@ -870,8 +856,17 @@ void LOAD_CleanUpBuffers()
 
 void *LOAD_InitBuffers()
 {
-    loadStatus.buffer1 = MEMPACK_Malloc(2048, MEMORY_TYPE_TEMP_BUFFER);
-    loadStatus.buffer2 = MEMPACK_Malloc(2048, MEMORY_TYPE_TEMP_BUFFER);
+    loadStatus.buffer1 = MEMPACK_MallocFailOk(2048, MEMORY_TYPE_TEMP_BUFFER);
+
+    if (loadStatus.buffer1 != NULL)
+    {
+        loadStatus.buffer2 = MEMPACK_MallocFailOk(2048, MEMORY_TYPE_TEMP_BUFFER);
+
+        if (loadStatus.buffer2 == NULL)
+        {
+            LOAD_CleanUpBuffers();
+        }
+    }
 
     return loadStatus.buffer1;
 }

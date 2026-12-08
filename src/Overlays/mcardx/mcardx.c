@@ -35,6 +35,8 @@ mcard_err_entry_t D_8800571C[] = {
     { mcpsx_err_file_not_exist, fsmcard_error, mcard_status_error },
     { mcpsx_err_already_exists, fsmcard_error, mcard_status_error },
     { mcpsx_err_block_full, fsmcard_error, mcard_status_error },
+    { mcpsx_err_busy, fsmcard_error, mcard_status_error },
+    { mcpsx_err_file_io, fsmcard_error, mcard_status_error },
 };
 
 // unused
@@ -46,7 +48,12 @@ mcmenu_fsm_entry_t D_880057AC[] = {
     { mcard_status_not_format, fsm_not_format },
     { mcard_status_new_card, fsm_new_card },
     { mcard_status_ready, fsm_ready },
+    { mcard_status_ready, fsm_ready },
+    { mcard_status_error, fsm_failed },
 };
+
+int D_88005AA8 = 0; 
+int D_88005AAC = 0; 
 
 mcardx_ascii_t D_880057D4[3] = {
     { 0x824F, '0' },
@@ -62,7 +69,7 @@ unsigned short D_880057E0[] = {
     0x8150, 0x0000,
 };
 
-char D_88005824[5][13] = { "BASLUS-00708", "BESLES-02024", "BESLES-02025", "BESLES-02026", "BESLES-02027" };
+char D_88005824[5][13] = { "BASLUS-00708", "BESLES-02024", "BESLES-02025", "BESLES-02027", "BESLES-02026" };
 
 mcardx_icon_t D_88005868[] = {
     {
@@ -209,7 +216,14 @@ void func_880006B8(mcpsx_t *mcpsx)
 
     if (sync == sync_done)
     {
-        func_88000510(mcpsx, result);
+        if (((unsigned long)commands >= 3) && (result != 0))
+        {
+            func_88000510(mcpsx, mcpsx_err_file_io);
+        }
+        else
+        {
+            func_88000510(mcpsx, result);
+        }
     }
 }
 
@@ -416,6 +430,43 @@ long func_88000A90(long channel, mcpsx_directory_t *directory, long *nfilesptr)
 
 }
 
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/nonmatchings/Overlays/mcardx/mcardx", func_88000B94);
+#else
+long func_88000B94(long *buf, long nbytes)
+{
+    long *end;
+    long sum;
+
+    end = &buf[(nbytes >> 2) - 1];
+
+    for (sum = 0; buf < end; buf++)
+    {
+        sum += *buf;
+    }
+
+    return sum ^ 0x1234567A;
+}
+#endif
+
+void func_88000BD8(long *buf, long nbytes)
+{
+    long *end;
+
+    end = &buf[nbytes >> 2];
+
+    end[-1] = func_88000B94(buf, nbytes);
+}
+
+int func_88000C08(long *buf, long nbytes)
+{
+    long *end;
+
+    end = &buf[nbytes >> 2];
+
+    return end[-1] == func_88000B94(buf, nbytes);
+}
+
 void func_88000B58(mcard_t *mcard)
 {
 	mcard->state.err    = mcpsx_err_new_card;
@@ -476,7 +527,7 @@ mcard_status_t func_88000C8C(mcard_t *mcard)
 
 	err = func_8800076C(mcard->mcpsx);
 
-	if ((err != mcard->state.err) && (err != mcpsx_err_none) && (err < mcpsx_err_busy))
+	if ((err != mcard->state.err) && (err != mcpsx_err_none) && (err != mcpsx_err_busy))
 	{
 		entry = &D_8800571C[err];
 
@@ -484,7 +535,7 @@ mcard_status_t func_88000C8C(mcard_t *mcard)
 		{
 			mcard->state.not_exists++;
 		}
-		else
+		else if (mcard->state.err != mcpsx_err_file_io)
 		{
 			mcard->state.err    = err;
 			mcard->state.fsm    = entry->fsm;
@@ -494,13 +545,16 @@ mcard_status_t func_88000C8C(mcard_t *mcard)
 		}
 	}
 
-	if (mcard->state.fsm >= fsmcard_format)
+	if ((mcard->state.fsm >= fsmcard_format) && (mcard->state.fsm != fsmcard_error))
 	{
 		mcard->state.status = mcard_status_accessing;
 	}
 
 	switch (mcard->state.fsm)
 	{
+	case fsmcard_error:
+		mcard->state.status = mcard_status_error;
+		break;
 	case 0:
 		if (err == mcpsx_err_none)
 		{
@@ -591,7 +645,26 @@ mcard_status_t func_88000C8C(mcard_t *mcard)
 
 		if (ok != 0)
 		{
-			mcard->state.fsm = fsmcard_ready;
+			mcard->state.fsm = fsmcard_verify;
+		}
+
+		break;
+	case fsmcard_verify:
+		if (err == mcpsx_err_none)
+		{
+			if (func_88000C08(mcard->params.buffer, mcard->params.nbytes) != 0)
+			{
+				mcard->state.status = mcard_status_ready;
+			}
+			else
+			{
+				mcard->state.fsm = fsmcard_error;
+			}
+		}
+
+		if (err == mcpsx_err_new_card)
+		{
+			mcard->state.fsm = (fsmcard_t)err;
 		}
 
 		break;
@@ -621,6 +694,8 @@ void func_88000F04(mcard_t *mcard)
 
 void func_88000F10(mcard_t *mcard, char *filename, int nblocks, void *buffer, int nbytes)
 {
+    func_88000BD8(buffer, nbytes);
+
     mcard->state.fsm = fsmcard_create;
     mcard->params.filename = filename;
     mcard->params.nblocks = nblocks;
@@ -637,6 +712,8 @@ void func_88000F30(mcard_t *mcard, char *filename)
 
 void func_88000F40(mcard_t *mcard, char *filename, void *buffer, int nbytes)
 {
+	func_88000BD8(buffer, nbytes);
+
 	mcard->state.fsm = fsmcard_write;
 
 	mcard->params.filename = filename;
@@ -862,8 +939,13 @@ int func_880013DC(mcmenu_t *mcmenu, int index, int load)
 
 	status = func_88000C8C(mcmenu->mcard);
 
-	if ((status != mcmenu->state.status) && (status < mcard_status_ready))
+	if ((status != mcmenu->state.status) && (status != mcard_status_accessing) && (status != mcard_status_ready))
 	{
+		if ((status == mcard_status_card_not_exist) && (D_88005AAC != 0))
+		{
+			status = mcard_status_error;
+		}
+
 		mcmenu->state.status = status;
 		mcmenu->state.fsm    = D_880057AC[status].fsm;
 
@@ -881,6 +963,8 @@ again:
 	switch (mcmenu->state.fsm)
 	{
 	case fsm_card_not_exist:
+		gt->gameFlags &= ~0x800;
+
 		if (load != 0)
 		{
 			index = func_880012E8(mcmenu, load, index, localstr_get(LOCALSTR_no_card), localstr_get(LOCALSTR_warning_one));
@@ -906,6 +990,8 @@ again:
 		index = (index < 0) ? 2 : index;
 		break;
 	case fsm_format:
+		D_88005AAC = 1;
+
 		memcard_item(mcmenu->opaque, NULL, 0, 4, localstr_get(LOCALSTR_formatting));
 		memcard_item(mcmenu->opaque, NULL, 0, 0, localstr_get(LOCALSTR_do_not_remove_card));
 
@@ -937,6 +1023,8 @@ again:
 
 		break;
 	case fsm_ready:
+		D_88005AAC = 0;
+
 		nused   = 0;
 		slots   = 0;
 		nblocks = mcmenu->params.nblocks;
@@ -956,7 +1044,7 @@ again:
 					memcard_item(mcmenu->opaque, NULL, 0, 4, localstr_get((load != 0) ? LOCALSTR_choose_load_file : LOCALSTR_choose_save_file));
 				}
 
-				memcard_item(mcmenu->opaque, (load != 0) ? func_880011CC : func_8800125C, i, 0, D_8800516C[((unsigned char *)e2->name)[17]]);
+				memcard_item(mcmenu->opaque, (load != 0) ? func_880011CC : func_8800125C, i, 0, D_8800577C[((unsigned char *)e2->name)[17] - 'a']);
 
 				nused++;
 
@@ -1025,6 +1113,9 @@ again:
 		index = -1;
 		break;
 	case fsm_loading:
+		D_88005AAC = 1;
+		D_88005AA8 = 1;
+
 		memcard_item(mcmenu->opaque, NULL, 0, 4, localstr_get(LOCALSTR_loading));
 		memcard_item(mcmenu->opaque, NULL, 0, 0, localstr_get(LOCALSTR_do_not_remove_card));
 
@@ -1041,7 +1132,7 @@ again:
 
 		break;
 	case fsm_query_overwrite:
-		memcard_item(mcmenu->opaque, NULL,          0,             0, D_8800516C[((unsigned char *)mcmenu->params.directory[mcmenu->state.slot].name)[17]]);
+		memcard_item(mcmenu->opaque, NULL,          0,             0, D_8800577C[((unsigned char *)mcmenu->params.directory[mcmenu->state.slot].name)[17] - 'a']);
 		memcard_item(mcmenu->opaque, NULL,          0,             0, localstr_get(LOCALSTR_query_overwrite));
 		memcard_item(mcmenu->opaque, func_88001148, fsm_overwrite, 0, localstr_get(LOCALSTR_overwrite_game));
 		memcard_item(mcmenu->opaque, func_88001148, fsm_ready,     0, localstr_get(LOCALSTR_go_back));
@@ -1049,9 +1140,7 @@ again:
 		index = (index < 0) ? 3 : index;
 		break;
 	case fsm_overwrite:
-		func_880021D0(mcmenu->params.directory[mcmenu->params.nfiles].name, mcmenu->state.slot);
-
-		sprintf(title, "Legacy Of Kain: Soul Reaver %c", mcmenu->state.slot + 'A');
+		sprintf(title, "Legacy Of Kain: Soul Reaver %c", mcmenu->params.directory[mcmenu->state.slot].name[17] - ('a' - 'A'));
 
 		func_880022DC(mcmenu->params.buffer, title);
 
@@ -1074,9 +1163,22 @@ again:
 
 		index = 1;
 
+		D_88005AAC = 0;
+
+		gt->gameFlags &= ~0x800;
+		break;
+	case fsm_failed:
+		index = 1;
+
+		memcard_item(mcmenu->opaque, NULL,          0, 4, localstr_get((D_88005AA8 != 0) ? LOCALSTR_load_failed : LOCALSTR_save_failed));
+		memcard_item(mcmenu->opaque, func_880010DC, 0, 0, localstr_get(LOCALSTR_continue));
+
 		gt->gameFlags &= ~0x800;
 		break;
 	case fsm_saving:
+		D_88005AA8 = 0;
+		D_88005AAC = 1;
+
 		memcard_item(mcmenu->opaque, NULL, 0, 4, localstr_get(LOCALSTR_saving));
 		memcard_item(mcmenu->opaque, NULL, 0, 0, localstr_get(LOCALSTR_do_not_remove_card));
 
@@ -1101,6 +1203,8 @@ again:
 		func_880022DC(mcmenu->params.buffer, title);
 
 		index = -1;
+
+		D_88005AAC = 1;
 
 		memcard_save(mcmenu->opaque);
 
@@ -1267,20 +1371,7 @@ void func_8800213C(void *prm0, void *prm1)
 
 int func_88002164(char *name)
 {
-	int i;
-	char *id;
-
-    i = 0;
-
-	for (id = D_88005824[0]; i < 5; i++, id += sizeof(D_88005824[0]))
-	{
-		if (strncmp(id, name, 12) == 0)
-		{
-			return 1;
-		}
-	}
-
-	return 0;
+	return strncmp(D_88005824[localstr_get_language()], name, 12) == 0;
 }
 
 void func_880021D0(char *name, int slot)

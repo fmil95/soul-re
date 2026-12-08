@@ -203,6 +203,12 @@ void STREAM_LoadObjectReturn(void *loadData, void *data, void *data2)
 
     gameTimer;
 
+    if (object == NULL)
+    {
+        STREAM_DumpObject(objectTracker);
+        return;
+    }
+
     if (((object->oflags & 0x8000000)) && (object->relocList != NULL) && (object->relocModule != NULL))
     {
         RELMOD_InitModulePointers((intptr_t)object->relocModule, (int *)object->relocList);
@@ -244,18 +250,6 @@ void STREAM_DumpMonster(ObjectTracker *dumpee)
 
     object = dumpee->object;
 
-    if (dumpee->vramBlock != NULL)
-    {
-        VRAM_ClearVramBlock((BlockVramEntry *)dumpee->vramBlock);
-    }
-
-    OBTABLE_RemoveObjectEntry(object);
-
-    if (((object->oflags2 & 0x800000)) && (object->sfxFileHandle != 0))
-    {
-        aadFreeDynamicSfx(object->sfxFileHandle);
-    }
-
     instance = gameTrackerX.instanceList->first;
 
     if (instance != NULL)
@@ -275,9 +269,7 @@ void STREAM_DumpMonster(ObjectTracker *dumpee)
         }
     }
 
-    MEMPACK_Free((char *)object);
-
-    dumpee->object = NULL;
+    STREAM_DumpObject(dumpee);
 }
 
 int STREAM_InList(char *name, char **nameList)
@@ -749,6 +741,25 @@ StreamUnit *STREAM_GetStreamUnitWithID(long id)
     for (i = 0; i < 16; i++)
     {
         if ((StreamTracker.StreamList[i].used == 2) && (StreamTracker.StreamList[i].StreamUnitID == id))
+        {
+            retUnit = &StreamTracker.StreamList[i];
+            break;
+        }
+    }
+
+    return retUnit;
+}
+
+StreamUnit *STREAM_GetStreamUnitWithName(char *name) 
+{
+    StreamUnit *retUnit; // not from debug symbols
+    int i; // not from debug symbols
+
+    retUnit = NULL;
+
+    for (i = 0; i < 16; i++)
+    {
+        if ((StreamTracker.StreamList[i].used != 0) && (strcmpi(name, StreamTracker.StreamList[i].baseAreaName) == 0))
         {
             retUnit = &StreamTracker.StreamList[i];
             break;
@@ -1892,7 +1903,7 @@ void WARPGATE_StartUsingWarpgate()
 {
     if (WarpGateLoadInfo.warpgate_in_use == 0)
     {
-        SndPlayVolPan(367, 127, 64, 0);
+        SndPlayVolPan(367, 112, 64, -200);
     }
 
     WarpGateLoadInfo.warpgate_in_use = 1;
@@ -1902,7 +1913,7 @@ void WARPGATE_EndUsingWarpgate()
 {
     if (WarpGateLoadInfo.warpgate_in_use == 1)
     {
-        SndPlayVolPan(386, 127, 64, 0);
+        SndPlayVolPan(386, 112, 64, -200);
     }
 
     WarpGateLoadInfo.warpgate_in_use = 0;
@@ -2056,7 +2067,7 @@ long WARPGATE_IncrementIndex()
 
     if (WarpGateLoadInfo.loading == 4)
     {
-        SndPlayVolPan(387, 127, 64, 0);
+        SndPlayVolPan(387, 117, 64, -250);
 
         WarpGateLoadInfo.loading = 1;
 
@@ -2075,7 +2086,7 @@ long WARPGATE_IncrementIndex()
             CurrentWarpNumber = (CurrentWarpNumber + 1) % 14;
         }
 
-        hud_warp_arrow_flash = -8192;
+        hud_warp_arrow_flash = 8192;
     }
 
     return result;
@@ -2108,7 +2119,7 @@ long WARPGATE_DecrementIndex()
 
     if (WarpGateLoadInfo.loading == 4)
     {
-        SndPlayVolPan(387, 127, 64, 0);
+        SndPlayVolPan(387, 117, 64, -250);
 
         WarpGateLoadInfo.loading = 1;
 
@@ -2137,7 +2148,7 @@ long WARPGATE_DecrementIndex()
             }
         }
 
-        hud_warp_arrow_flash = 8192;
+        hud_warp_arrow_flash = -8192;
     }
 
     return result;
@@ -2536,6 +2547,9 @@ void STREAM_PackVRAMObject(ObjectTracker *objectTracker)
     }
 }
 
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/nonmatchings/Game/STREAM", MORPH_SetupInstanceFlags);
+#else
 void MORPH_SetupInstanceFlags(Instance *instance)
 {
     if ((instance->object->oflags & 0x80000))
@@ -2554,6 +2568,8 @@ void MORPH_SetupInstanceFlags(Instance *instance)
         }
 
         instance->flags2 |= 0x10000000;
+
+        INSTANCE_ClearTfaces(instance);
 
         if (MEMPACK_MemoryValidFunc((char *)instance->object) == 0)
         {
@@ -2578,6 +2594,8 @@ void MORPH_SetupInstanceFlags(Instance *instance)
 
         instance->flags2 |= 0x10000000;
 
+        INSTANCE_ClearTfaces(instance);
+
         if (MEMPACK_MemoryValidFunc((char *)instance->object) == 0)
         {
             break;
@@ -2593,6 +2611,7 @@ void MORPH_SetupInstanceFlags(Instance *instance)
         break;
     }
 }
+#endif
 
 void MORPH_SetupInstanceListFlags()
 {
@@ -3361,6 +3380,8 @@ void MORPH_ToggleMorph()
     SOUND_PlaneShift(gameTrackerX.gameData.asmData.MorphType == 0);
 
     INSTANCE_Broadcast(NULL, 0xA, 0x1000020, gameTrackerX.gameData.asmData.MorphType);
+
+    PLANAPI_HandlePlaneShift();
 
     MORPH_GetComponentsForTrackingPoint(gameTrackerX.playerInstance->tface, (Level *)gameTrackerX.playerInstance->tfaceLevel);
 
@@ -4541,7 +4562,7 @@ int STREAM_TryAndDumpNonResident(ObjectTracker *otr)
     {
         next = instance->next;
 
-        if ((instance->object == otr->object) && (instance->LinkParent != NULL) && (!(instance->object->oflags2 & 0x80000)))
+        if ((instance->object == otr->object) && (instance->LinkParent == gameTrackerX.playerInstance) && (!(instance->object->oflags2 & 0x80000)))
         {
             return 0;
         }
@@ -4554,6 +4575,13 @@ int STREAM_TryAndDumpNonResident(ObjectTracker *otr)
         if (instance->object == otr->object)
         {
             SAVE_DeleteInstance(instance);
+
+            if (instance->LinkParent != NULL)
+            {
+                INSTANCE_ReallyRemoveInstance(gameTrackerX.instanceList, instance->LinkParent, 0);
+
+                next = instance->next;
+            }
 
             if (instance->LinkChild != NULL)
             {

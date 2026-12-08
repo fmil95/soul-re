@@ -226,6 +226,11 @@ int _GlyphCost(GlyphTuneData *glyphtunedata, int glyphNum)
     return glyphtunedata->glyph_costs[glyphNum - 1];
 }
 
+int func_8007AC6C()
+{
+    return INSTANCE_Query(gameTrackerX.playerInstance, queryPlayerInPuppetShow);
+}
+
 void _GlyphDefaultProcess(Instance *instance, int data1, int data2)
 {
     Message *Ptr;
@@ -243,9 +248,15 @@ void _GlyphDefaultProcess(Instance *instance, int data1, int data2)
             switch (Ptr->ID)
             {
             case 0x80000010:
-                _GlyphSwitchProcess(instance, &_GlyphSelectProcess);
+                if (func_8007AC6C() == 0)
+                {
+                    _GlyphSwitchProcess(instance, &_GlyphSelectProcess);
 
-                SndPlayVolPan(17, 127, 64, 0);
+                    SndPlayVolPan(17, 127, 64, 0);
+
+                    data->glyph_open = 1;
+                }
+
                 break;
             }
 
@@ -517,10 +528,14 @@ void _GlyphOffProcess(Instance *instance, int data1, int data2)
             if (data->process == &_GlyphSelectProcess)
             {
                 _GlyphSwitchProcess(instance, _GlyphOffProcess);
+
+                data->glyph_open = 0;
             }
-            else
+            else if (func_8007AC6C() == 0)
             {
                 _GlyphSwitchProcess(instance, _GlyphSelectProcess);
+
+                data->glyph_open = 1;
             }
 
             break;
@@ -572,6 +587,8 @@ void _GlyphSelectProcess(Instance *instance, int data1, int data2)
             dontdraw_flag = 1;
 
             _GlyphSwitchProcess(instance, _GlyphOffProcess);
+
+            data->glyph_open = 0;
 
             SndPlayVolPan(15, 127, 64, 0);
             break;
@@ -651,6 +668,15 @@ void _GlyphSelectProcess(Instance *instance, int data1, int data2)
         }
 
         DeMessageQueue(&data->messages);
+    }
+
+    if ((func_8007AC6C() != 0) && (data->glyph_open == 1))
+    {
+        dontdraw_flag = 1;
+
+        data->glyph_open = 0;
+
+        _GlyphSwitchProcess(instance, _GlyphOffProcess);
     }
 
     if (dontdraw_flag == 0)
@@ -999,6 +1025,8 @@ void _GlyphGenericProcess(Instance *instance, int data1, int data2)
             break;
         case 0x80000000:
             _GlyphSwitchProcess(instance, &_GlyphOffProcess);
+
+            data->glyph_open = 0;
             break;
         default:
             _GlyphDefaultProcess(instance, data1, data2);

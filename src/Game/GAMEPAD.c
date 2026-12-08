@@ -327,7 +327,7 @@ void GAMEPAD_Detect()
 
     do
     {
-        for (count = 0; count < 5; count++)
+        for (count = 0; count < 30; count++)
         {
             VSync(0);
 
@@ -346,7 +346,7 @@ void GAMEPAD_Detect()
 
         count1++;
 
-        if (count1 >= 31)
+        if (count1 >= 61)
         {
             ignoreFind = 1;
             break;
@@ -355,7 +355,7 @@ void GAMEPAD_Detect()
 
     if (dualShock != 0)
     {
-        for (count = 0; count < 30; count++)
+        for (count = 0; count < 60; count++)
         {
             VSync(0);
 
@@ -503,9 +503,9 @@ void GAMEPAD_GetData(long (*data)[5])
             memcpy(&gpbuffer1, &readGPBuffer1, sizeof(gpbuffer1));
             memcpy(&gpbuffer2, &readGPBuffer2, sizeof(gpbuffer2));
         }
-        else if (padState == PadStateFindPad)
+        else if ((padState == PadStateFindPad) && (gamePadControllerOut < 6) && ((dualShock != 0) && (dualshock_onflag != 0)))
         {
-            GAMEPAD_DetectInit();
+            GAMEPAD_EnableDualShock();
         }
     }
 

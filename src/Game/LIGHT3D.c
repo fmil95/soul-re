@@ -263,7 +263,6 @@ void LIGHT_PresetInstanceLight(Instance *instance, short attenuate, MATRIX *lm)
     int i;
     int j;
     Level *level;
-    CDLight *extraLight = (CDLight *)instance->extraLight;
     short tempRGB[3] = { 4096, 4096, 4096 };
     short *todRGB;
 
@@ -285,20 +284,9 @@ void LIGHT_PresetInstanceLight(Instance *instance, short attenuate, MATRIX *lm)
         scale = LIGHT3D_FixedMultiplication(scale, attenuate);
     }
 
-    if ((instance->extraLight != NULL) && (!(instance->flags & 0x200000)))
-    {
-        scale = LIGHT3D_FixedMultiplication(4096 - instance->extraLightScale, scale);
-
-        scaleRGB[0] = scale + ((instance->extraLightScale * extraLight->r) >> 6);
-        scaleRGB[1] = scale + ((instance->extraLightScale * extraLight->g) >> 6);
-        scaleRGB[2] = scale + ((instance->extraLightScale * extraLight->b) >> 6);
-    }
-    else
-    {
-        scaleRGB[0] = scale;
-        scaleRGB[1] = scale;
-        scaleRGB[2] = scale;
-    }
+    scaleRGB[0] = scale;
+    scaleRGB[1] = scale;
+    scaleRGB[2] = scale;
 
     if (level != NULL)
     {
@@ -321,6 +309,8 @@ void LIGHT_PresetInstanceLight(Instance *instance, short attenuate, MATRIX *lm)
 
     SetColorMatrix(&cm);
 }
+
+int D_800D091C = 0;
 
 void LIGHT_GetAmbient(struct _ColorType *color, struct _Instance *instance)
 {
@@ -458,13 +448,13 @@ void LIGHT_CalcLightValue(TFace* tface, Instance* instance, Terrain* terrain)
         x1 = vertex0[minor] + (((vertex1[minor] - vertex0[minor]) * interp1) / 4096);
         x2 = vertex0[minor] + (((vertex2[minor] - vertex0[minor]) * interp2) / 4096);
         
-        if (x1 == x2)
+        interp = 0;
+
+        if (x1 != x2)
         {
-            return;
+            interp = abs(((x1 - position[minor]) * 4096) / (x1 - x2));
+            interp = MIN(MAX(interp, 0), 4096);
         }
-        
-        interp = abs(((x1 - position[minor]) * 4096) / (x1 - x2));
-        interp = MIN(MAX(interp, 0), 4096);
         
         LoadAverageCol((unsigned char*)&color1, (unsigned char*)&color2, 4096 - interp, interp, (unsigned char*)&color);
 
@@ -607,15 +597,8 @@ void LIGHT_SetMatrixForLightGroupInstance(Instance *instance, Level *level)
 {
     MATRIX *lgt;
     MATRIX lgt_cat;
-    MATRIX lm;
-    MATRIX cm;
-    VECTOR half = { 2048, 2048, 2048, 0 };
     LightList *lightList;
     int lightGrp;
-    typedef struct
-    {
-        long m[5];
-    } cmm;
 
     lightGrp = instance->lightGroup;
 
@@ -649,10 +632,14 @@ void LIGHT_SetMatrixForLightGroupInstance(Instance *instance, Level *level)
         if (lightList->numLightGroups == 0)
         {
             lgt = (MATRIX *)&default_lightgroup;
+
+            (void)lgt;
         }
         else
         {
             lgt = &lightList->lightGroupList[lightGrp].lightMatrix;
+
+            (void)lgt;
         }
 
         if (instance->lightMatrix != 0)
@@ -667,67 +654,8 @@ void LIGHT_SetMatrixForLightGroupInstance(Instance *instance, Level *level)
         {
             RotMatrix((SVECTOR *)&instance->rotation, &lgt_cat);
         }
-
-        if (instance->extraLight != NULL)
-        {
-            lm.m[0][0] = lgt->m[0][0];
-            lm.m[0][1] = lgt->m[0][1];
-            lm.m[0][2] = lgt->m[0][2];
-
-            lm.m[1][0] = lgt->m[1][0];
-            lm.m[1][1] = lgt->m[1][1];
-            lm.m[1][2] = lgt->m[1][2];
-
-            lm.m[2][0] = (instance->extraLightDir.x * instance->extraLightScale) >> 12;
-            lm.m[2][1] = (instance->extraLightDir.y * instance->extraLightScale) >> 12;
-            lm.m[2][2] = (instance->extraLightDir.z * instance->extraLightScale) >> 12;
-
-            cm.m[0][0] = lgt[1].m[0][0];
-            cm.m[1][0] = lgt[1].m[1][0];
-            cm.m[2][0] = lgt[1].m[2][0];
-
-            cm.m[0][1] = lgt[1].m[0][1];
-            cm.m[1][1] = lgt[1].m[1][1];
-            cm.m[2][1] = lgt[1].m[2][1];
-
-            cm.m[0][2] = ((CDLight *)instance->extraLight)->r << 4;
-            cm.m[1][2] = ((CDLight *)instance->extraLight)->g << 4;
-            cm.m[2][2] = ((CDLight *)instance->extraLight)->b << 4;
-
-            MulMatrix0(&lm, &lgt_cat, &lgt_cat);
-
-            SetLightMatrix(&lgt_cat);
-
-            if ((instance->flags & 0x200000))
-            {
-                ScaleMatrix(&cm, &half);
-            }
-
-            SetColorMatrix(&cm);
-        }
-        else
-        {
-            MulMatrix0(lgt, &lgt_cat, &lgt_cat);
-
-            SetLightMatrix(&lgt_cat);
-
-            if ((instance->flags & 0x200000))
-            {
-                *(cmm *)&cm = *(cmm *)&lgt[1];
-
-                ScaleMatrix(&cm, &half);
-
-                SetColorMatrix(&cm);
-            }
-            else
-            {
-                SetColorMatrix(&lgt[1]);
-            }
-        }
     }
 }
-
-int D_800D091C = 0;
 
 void LIGHT_DrawShadow(MATRIX *wcTransform, struct _Instance *instance, struct _PrimPool *primPool, unsigned long **ot)
 {
@@ -791,7 +719,6 @@ void LIGHT_DrawShadow(MATRIX *wcTransform, struct _Instance *instance, struct _P
     primPool->nextPrim = DRAW_DrawShadow(primPool, 0, ot, instance->fadeValue);
 }
 
-void LIGHT_CalcLightValue(TFace *tface, Instance *instance, Terrain *terrain);
 void LIGHT_CalcShadowPositions(struct GameTracker *gameTracker)
 {
     struct _InstanceList *instanceList;

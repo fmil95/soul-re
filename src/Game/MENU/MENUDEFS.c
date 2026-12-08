@@ -329,7 +329,14 @@ int main_menu(void *gt, int index)
 {
     hack_attract = 0;
 
-    menu_format(((GameTracker *)gt)->menu, 1, MAIN_XPOS, MAIN_YPOS, MAIN_WIDTH, LINESKIP, ITEMSKIP, 0);
+    if (localstr_get_language() == language_spanish)
+    {
+        menu_format(((GameTracker *)gt)->menu, 1, MAIN_XPOS, MAIN_YPOS - 2, MAIN_WIDTH, LINESKIP, ITEMSKIP, 0);
+    }
+    else
+    {
+        menu_format(((GameTracker *)gt)->menu, 1, MAIN_XPOS, MAIN_YPOS, MAIN_WIDTH, LINESKIP, ITEMSKIP, 0);
+    }
 
     MENUFACE_ChangeStateRandomly(index);
 

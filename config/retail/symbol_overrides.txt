@@ -1,0 +1,32 @@
+// Hand-resolved retail symbols, applied by tools/retail/map_retail.py after the automatic mapping.
+//   name = 0xADDR;   force this address (and drop any other name mapped to it)
+//   !name            leave this symbol out of the retail symbol list
+
+// The debug menus were cut in retail; these two collided with mainMenu/pauseMenu, which the
+// retail code still references (GAMELOOP: currentMenu = pauseMenu, DEBUG: menu == mainMenu || ...).
+mainMenu = 0x800C865C;
+pauseMenu = 0x800C85B4;
+!gpadConfigMenu
+!optsMenu
+
+// Retail-only functions (names from the remaster PDB).
+PLANSRCH_ValidNode = 0x80099EC0;
+VOICEXA_IsPlayingOrPaused = 0x800B78D4;
+INSTANCE_ClearTfaces = 0x80031E70;
+
+// VRAM: VRAM_ClearVram is new in retail; the automatic mapping put VRAM_RearrangeVramsLayer inside it.
+VRAM_InsertionSort = 0x80073688;
+VRAM_ClearVram = 0x80073740;
+VRAM_RearrangeVramsLayer = 0x8007377C;
+
+// STREAM: the automatic mapping started STREAM_DumpMonster one instruction late (retail schedules a load before the prologue).
+STREAM_DumpMonster = 0x80058854;
+// Retail-only functions, names from the remaster PDB.
+STREAM_GetStreamUnitWithName = 0x800593E8;
+MEMPACK_MallocFailOk = 0x8004FC2C;
+PLANAPI_HandlePlaneShift = 0x80098C00;
+// PLANAPI: retail adds PLANAPI_CheckTargetToEnemyNode in front of PLANAPI_UpdatePlanningDatabase.
+PLANAPI_CheckTargetToEnemyNode = 0x8009827C;
+PLANAPI_UpdatePlanningDatabase = 0x8009838C;
+// LOAD3D: LOAD_NonBlockingReadFile changed enough that the mapping did not recognise it.
+LOAD_NonBlockingReadFile = 0x80037978;

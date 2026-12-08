@@ -91,6 +91,22 @@ long MEMPACK_RelocatableType(long memType)
 
 char *MEMPACK_Malloc(unsigned long allocSize, unsigned char memType)
 {
+    char *result;
+
+    result = MEMPACK_MallocFailOk(allocSize, memType);
+
+    if (result == NULL)
+    {
+        MEMPACK_ReportMemory2();
+        
+        DEBUG_FatalError("Trying to fit memory size %d Type = %d\nAvailable memory : used = %d, free = %d\n", allocSize, memType, newMemTracker.currentMemoryUsed, newMemTracker.totalMemory - newMemTracker.currentMemoryUsed);
+    }
+
+    return result;
+}
+
+char *MEMPACK_MallocFailOk(unsigned long allocSize, unsigned char memType) // retail only, name from the remaster PDB
+{
     MemHeader *bestAddress;
     long relocatableMemory;
     int curMem;
@@ -124,14 +140,7 @@ char *MEMPACK_Malloc(unsigned long allocSize, unsigned char memType)
 
             if ((unsigned int)curMem == newMemTracker.currentMemoryUsed)
             {
-                if (memType == MEMORY_TYPE_REARRANGE_VRAM)
-                {
-                    return NULL;
-                }
-
-                MEMPACK_ReportMemory2();
-                DEBUG_FatalError("Trying to fit memory size %d Type = %d\nAvailable memory : used = %d, free = %d\n", allocSize, memType, newMemTracker.currentMemoryUsed, newMemTracker.totalMemory - newMemTracker.currentMemoryUsed);
-                break;
+                return NULL;
             }
         }
         else
@@ -397,16 +406,9 @@ char *MEMPACK_GarbageCollectMalloc(unsigned long *allocSize, unsigned char memTy
 
         if (bestAddress == NULL)
         {
-            if (memType != MEMORY_TYPE_REARRANGE_VRAM)
-            {
-                MEMPACK_ReportMemory();
+            MEMPACK_ReportMemory();
 
-                DEBUG_FatalError("Trying to fit memory size %d Type = %d\nAvalible memory : used = %d, free = %d\n", *allocSize, memType, newMemTracker.currentMemoryUsed, newMemTracker.totalMemory - newMemTracker.currentMemoryUsed);
-            }
-            else
-            {
-                return NULL;
-            }
+            DEBUG_FatalError("Trying to fit memory size %d Type = %d\nAvalible memory : used = %d, free = %d\n", *allocSize, memType, newMemTracker.currentMemoryUsed, newMemTracker.totalMemory - newMemTracker.currentMemoryUsed);
         }
     }
 
@@ -580,7 +582,7 @@ void MEMPACK_DoGarbageCollection()
                 }
                 else if (addressMemType == MEMORY_TYPE_MUSIC)
                 {
-                    aadRelocateMusicMemoryEnd(oldAddress, newAddress - oldAddress);
+                    aadRelocateMusicMemoryEnd((MemHeader *)(newAddress - sizeof(MemHeader)), newAddress - oldAddress, oldAddress);
                 }
                 else if (addressMemType == MEMORY_TYPE_SFX)
                 {

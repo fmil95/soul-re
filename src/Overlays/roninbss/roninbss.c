@@ -46,7 +46,7 @@ const MonsterFunctionTable RONINBSS_FunctionTable =
     RONINBSS_Message,
     RONINBSS_StateChoiceTable,
     monVersion,
-    "Jul 14 1999"
+    OVERLAY_BUILD_DATE
 };
 
 void RONINBSS_StartBand(Instance *instance)

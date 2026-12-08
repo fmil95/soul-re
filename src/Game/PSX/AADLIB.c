@@ -355,7 +355,7 @@ void aadSlotUpdate()
                             {
                                 seqEventPtr = &slot->eventQueue[slot->eventOut[track]][track];
 
-                                if (slot->tempo.currentTick < (seqEventPtr->deltaTime + slot->lastEventExecutedTime[track]))
+                                if ((slot->tempo.currentTick < (seqEventPtr->deltaTime + slot->lastEventExecutedTime[track])) || (seqEventPtr->deltaTime > 1000000))
                                 {
                                     break;
                                 }
@@ -485,7 +485,6 @@ unsigned long aadCreateFourCharID(char a, char b, char c, char d)
     return d | (c << 8) | (b << 16) | (a << 24);
 }
 
-void aadLoadDynamicSoundBankReturn(void *loadedDataPtr, void *data, void *data2);
 int aadLoadDynamicSoundBank(char *sndFileName, char *smpFileName, int dynamicBankIndex, int loadOption, void (*retProc)())
 {
     struct AadDynamicBankLoadInfo *info = &aadMem->dynamicBankLoadInfo;
@@ -522,8 +521,6 @@ int aadLoadDynamicSoundBank(char *sndFileName, char *smpFileName, int dynamicBan
     return 0;
 }
 
-int aadOpenDynamicSoundBank(unsigned char *soundBank, int dynamicBankIndex);
-void aadLoadDynamicSoundBankReturn2(void *loadedDataPtr, long loadedDataSize, unsigned int status, void *data1, void *data2);
 void aadLoadDynamicSoundBankReturn(void *loadedDataPtr, void *data, void *data2)
 {
     int dynamicBankIndex;
@@ -557,7 +554,6 @@ void aadLoadDynamicSoundBankReturn(void *loadedDataPtr, void *data, void *data2)
     }
 }
 
-// void aadLoadDynamicSoundBankReturn2(void *loadedDataPtr, long loadedDataSize, short status, void *data1, void *data2)
 void aadLoadDynamicSoundBankReturn2(void *loadedDataPtr, long loadedDataSize, unsigned int status, void *data1, void *data2)
 {
     unsigned long *dataPtr;
@@ -808,9 +804,12 @@ void aadRelocateMusicMemoryBegin()
     aadMem->flags |= 0x2;
 }
 
-void aadRelocateMusicMemoryEnd(void *oldAddress, int offset)
+void aadRelocateMusicMemoryEnd(MemHeader *newAddress, int offset, char *oldAddress)
 {
 	int bank; 
+    int i;                 // not from decls.h
+    char *end;             // not from decls.h
+    AadSynthVoice *voice;  // not from decls.h
     AadSoundBankHdr *temp; // not from decls.h
 
 	for (bank = 0; bank < 2; bank++)
@@ -869,6 +868,26 @@ void aadRelocateMusicMemoryEnd(void *oldAddress, int offset)
 			break;
 		}
 	}
+
+    end = oldAddress + (newAddress->memSize - sizeof(MemHeader));
+
+    for (i = 0; i < 24; i++)
+    {
+        voice = &aadMem->synthVoice[i];
+
+        if ((signed char)voice->voiceID >= 0)
+        {
+            if (((char *)voice->toneAtr >= oldAddress) && ((char *)voice->toneAtr < end))
+            {
+                voice->toneAtr = (AadToneAtr *)((char *)voice->toneAtr + offset);
+            }
+
+            if (((char *)voice->progAtr >= oldAddress) && ((char *)voice->progAtr < end))
+            {
+                voice->progAtr = (AadProgramAtr *)((char *)voice->progAtr + offset);
+            }
+        }
+    }
 
 	aadMem->flags &= ~0x2;
 }
@@ -1831,8 +1850,6 @@ void aadProcessSramDefrag()
 
     info = &aadMem->sramDefragInfo;
 
-    firstBlockIndex = 1;
-
     switch (aadMem->sramDefragInfo.status)
     {
     case AAD_SRAM_DEFRAG_IDLE:
@@ -1907,6 +1924,18 @@ void aadProcessSramDefrag()
         }
 
         aadMem->sfxWaveMasterList[waveID] = 255;
+
+        for (n = 0; n < 24; n++)
+        {
+            AadSynthVoice *voice;
+
+            voice = &aadMem->synthVoice[n];
+
+            if ((voice->voiceID == 208) && ((aadMem->voiceStatus[n] != 0) && (aadMem->voiceStatus[n] != 2)) && (((unsigned short *)voice->toneAtr)[-1] == waveID))
+            {
+                aadStopSfx(voice->handle);
+            }
+        }
 
         info->waveID = waveID;
 

@@ -4,6 +4,8 @@
 #include "common.h"
 
 void PLANAPI_DeleteNodeFromPoolByUnit(long streamUnitID);
+void PLANAPI_HandlePlaneShift(); // retail only
+int PLANAPI_CheckTargetToEnemyNode(PlanningNode **node1, PlanningNode **node2); // retail only
 void PLANAPI_InitPlanMkrList(StreamUnit *streamUnit);
 int PLANAPI_NumNodesInPool(void *planningPool);
 int PLANAPI_FindNodePositionInUnit(StreamUnit *streamUnit, Position *pos, int id, int type);

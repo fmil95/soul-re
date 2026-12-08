@@ -649,7 +649,12 @@ typedef enum mcpsx_err_t
     mcpsx_err_already_exists = 6,
     mcpsx_err_block_full = 7,
     mcpsx_err_busy = 8,
+#ifndef VERSION_RETAIL
     mcpsx_err_num_items = 9,
+#else
+    mcpsx_err_file_io = 9, // name not from debug symbols
+    mcpsx_err_num_items = 10,
+#endif
 } mcpsx_err_t;
 
 typedef enum mcpsx_func_t
@@ -700,7 +705,12 @@ typedef enum state_t
     fsmcard_write = 10,
     fsmcard_read = 11,
     fsmcard_error = 12,
+#ifndef VERSION_RETAIL
     fsmcard_num_items = 13,
+#else
+    fsmcard_verify = 13, // name not from debug symbols
+    fsmcard_num_items = 14,
+#endif
 } fsmcard_t;
 
 typedef enum mcard_status_t
@@ -730,7 +740,12 @@ typedef enum fsm_t
     fsm_saving = 10,
     fsm_create = 11,
     fsm_save_complete = 12,
+#ifndef VERSION_RETAIL
     fsm_num_items = 13,
+#else
+    fsm_failed = 13, // name not from debug symbols
+    fsm_num_items = 14,
+#endif
 } fsm_t;
 
 // size: 0xC0
@@ -2584,6 +2599,7 @@ typedef struct _Instance
     Normal wNormal;
     // offset: 0x00E0 (8 bytes)
     SVector offset;
+#ifndef VERSION_RETAIL
     // offset: 0x00E8
     void *dsignal;
     // offset: 0x00EC
@@ -2596,6 +2612,7 @@ typedef struct _Instance
     Position extraLightDir;
     // offset: 0x00FE
     short extraLightScale;
+#endif
     // offset: 0x0100 (4 bytes)
     HModel *hModelList;
     // offset: 0x0104
@@ -2608,8 +2625,10 @@ typedef struct _Instance
     void (*collideFunc)();
     // offset: 0x0110
     void (*additionalCollideFunc)();
+#ifndef VERSION_RETAIL
     // offset: 0x0114
     void *additionalDrawFunc;
+#endif
     // offset: 0x0118
     unsigned long (*queryFunc)();
     // offset: 0x011C
@@ -2639,7 +2658,11 @@ typedef struct _Instance
     // offset: 0x0158
     void *InstanceState;
     // offset: 0x015C (16 bytes)
+#ifndef VERSION_RETAIL
     char introName[16];
+#else
+    char introName[12];
+#endif
     // offset: 0x016C
     void *extraData;
     // offset: 0x0170
@@ -2666,8 +2689,10 @@ typedef struct _Instance
     long maxZVel;
     // offset: 0x0198
     long currentMainState;
+#ifndef VERSION_RETAIL
     // offset: 0x019C
     long currentSubState;
+#endif
     // offset: 0x01A0
     long work0;
     // offset: 0x01A4
@@ -2680,6 +2705,7 @@ typedef struct _Instance
     long work4;
     // offset: 0x01B4
     long work5;
+#ifndef VERSION_RETAIL
     // offset: 0x01B8
     long work6;
     // offset: 0x01BC
@@ -2688,6 +2714,7 @@ typedef struct _Instance
     long work8;
     // offset: 0x01C4
     long work9;
+#endif
     // offset: 0x01C8 (180 bytes)
     G2Anim anim;
     // offset: 0x027C (4 bytes)
@@ -2819,6 +2846,12 @@ typedef struct _Sphere
     unsigned long radiusSquared;
 } Sphere;
 
+#ifndef VERSION_RETAIL
+#define MAX_INSTANCES 60
+#else
+#define MAX_INSTANCES 62
+#endif
+
 // size: 0x9C9C
 typedef struct _InstancePool
 {
@@ -2827,7 +2860,7 @@ typedef struct _InstancePool
     // offset: 0x0004
     long numFreeInstances;
     // offset: 0x0008 (40080 bytes)
-    Instance instance[60];
+    Instance instance[MAX_INSTANCES];
     // offset: 0x9C98 (4 bytes)
     Instance *first_free;
 } InstancePool;
@@ -5076,6 +5109,9 @@ typedef struct _NonBlockLoadEntry
     long memType;
     // offset: 0x0020
     long posInFile;
+#ifdef VERSION_RETAIL
+    long mallocFailOk; // name not from debug symbols
+#endif
     // offset: 0x0024
     void *retFunc;
     // offset: 0x0028
@@ -5084,8 +5120,10 @@ typedef struct _NonBlockLoadEntry
     void *retData2;
     // offset: 0x0030
     void **retPointer;
+#ifndef VERSION_RETAIL
     // offset: 0x0034 (48 bytes)
     char fileName[48];
+#endif
 } NonBlockLoadEntry;
 
 // size: 0x2C
@@ -5614,8 +5652,10 @@ typedef struct _LoadQueueEntry
     char mempackUsed;
     // offset: 0x0008 (100 bytes)
     NonBlockLoadEntry loadEntry;
+#ifndef VERSION_RETAIL
     // offset: 0x006C
     long endLoadTime;
+#endif
 } LoadQueueEntry;
 
 // size: 0x2
@@ -7191,7 +7231,7 @@ typedef struct CdlFILE
 } CdlFILE;
 #endif
 
-// size: 0xA0
+// size: 0xA0 
 typedef struct _LoadStatus
 {
     // offset: 0x0000 (44 bytes)
@@ -7234,10 +7274,12 @@ typedef struct _LoadStatus
     long currentDirLoading;
     // offset: 0x0094
     long currentSector;
+#ifndef VERSION_RETAIL
     // offset: 0x0098
     volatile long sectorTime;
     // offset: 0x009C
     long seekTime;
+#endif
 } LoadStatus;
 
 // size: 0x8
@@ -10019,11 +10061,17 @@ typedef struct _MonsterVars
     // offset: 0x00DC
     void *effect;
     // offset: 0x00E0
+#ifndef VERSION_RETAIL
     unsigned long radarMap;
     // offset: 0x00E4
     unsigned long radarCounter;
     // offset: 0x00E8 (32 bytes)
     short radarDistance[16];
+#else
+    unsigned short radarMap;
+    unsigned short radarCounter;
+    short radarDistance[8];
+#endif
     // offset: 0x0108
     unsigned long mode;
     // offset: 0x010C
@@ -10038,6 +10086,7 @@ typedef struct _MonsterVars
     unsigned long effectTimer;
     // offset: 0x0120 (4 bytes)
     Position *lookAtPos;
+#ifndef VERSION_RETAIL
     // offset: 0x0124 (6 bytes)
     Position destination;
     // offset: 0x012A
@@ -10050,6 +10099,14 @@ typedef struct _MonsterVars
     short fleeMarker;
     // offset: 0x013A
     short wanderRange;
+#else
+    short speed;
+    Position destination;
+    short fleeMarker;
+    Position lastValidPos;
+    short wanderRange;
+    Position lookAtPosData;
+#endif
     // offset: 0x013C
     short guardRange;
     // offset: 0x013E
@@ -10970,6 +11027,9 @@ typedef struct __Player
     Position puppetMoveToPoint;
     // offset: 0x0552 (6 bytes)
     Position puppetRotToPoint;
+#ifdef VERSION_RETAIL
+    long puppetHint; 
+#endif
     // offset: 0x0558
     int soundModifier;
     // offset: 0x055C

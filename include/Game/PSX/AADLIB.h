@@ -55,7 +55,11 @@ int aadInit(AadInitAttr *attributes, unsigned char *memoryPtr);
 int aadLoadDynamicSoundBank(char *sndFileName, char *smpFileName, int dynamicBankIndex, int loadOption, void (*retProc)());
 unsigned long aadGetSramBlockAddr(int handle);
 void aadRelocateSfxMemory(void *oldAddress, int offset);
+#ifndef VERSION_RETAIL
 void aadRelocateMusicMemoryEnd(void *oldAddress, int offset);
+#else
+void aadRelocateMusicMemoryEnd(MemHeader *newAddress, int offset, char *oldAddress);
+#endif
 void aadRelocateMusicMemoryBegin();
 void aadInitVolume();
 void aadStartMasterVolumeFade(int targetVolume, int volumeStep, void (*fadeCompleteCallback)());
@@ -84,5 +88,8 @@ void aadSlotUpdate();
 long aadSlotUpdateWrapper();
 void aadInstallUpdateFunc(long (*updateFuncPtr)(), int hblanksPerUpdate);
 void aadPurgeLoadQueue();
+void aadLoadDynamicSoundBankReturn(void *loadedDataPtr, void *data, void *data2);
+int aadOpenDynamicSoundBank(unsigned char *soundBank, int dynamicBankIndex);
+void aadLoadDynamicSoundBankReturn2(void *loadedDataPtr, long loadedDataSize, unsigned int status, void *data1, void *data2);
 
 #endif

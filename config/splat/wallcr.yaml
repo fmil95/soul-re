@@ -48,7 +48,7 @@ segments:
     bss_size: 0x8
     bss_contains_common: True
     subsegments:
-      - [0x000000, .rodata, Overlays/wallcr/wallcr]
-      - [0x000054, _c, Overlays/wallcr/wallcr]
-      - [0x002D14, .data, Overlays/wallcr/wallcr]
+      - [0x000000, .rodata, Overlays/wallcr/wallcr-JLY14]
+      - [0x000054, _c, Overlays/wallcr/wallcr-JLY14]
+      - [0x002D14, .data, Overlays/wallcr/wallcr-JLY14]
   - [0x002DBC]

@@ -72,6 +72,17 @@ static inline void COLLIDE_InsertPoint(SVector *point, SVector *normal, long *t)
     }
 }
 
+// TODO: find a way to match COLLIDE_CameraWithStreamSignals without this
+static inline int COLLIDE_CameraAutoFace(Camera *camera)
+{
+    if ((INSTANCE_Query(camera->focusInstance, queryMode) & 0x2000000))
+    {
+        return INSTANCE_Query(camera->focusInstance, queryPlayerAutoFaceInstance);
+    }
+
+    return 0;
+}
+
 int COLLIDE_PointInTriangle(SVector *v0, SVector *v1, SVector *v2, SVector *point, SVector *normal)
 {
     Triangle2D *triangle;
@@ -3213,7 +3224,7 @@ long COLLIDE_LineWithSignals(SVector *startPoint, SVector *endPoint, MultiSignal
 	}
     
 	return numSignalsCollidedWith;
-} 
+}
 
 void COLLIDE_InstanceTerrainSignal(Instance *instance, Level *level)
 {
@@ -3307,7 +3318,13 @@ StreamUnit *COLLIDE_CameraWithStreamSignals(Camera *camera)
 
     endPoint = *(SVector *)&camera->core.position;
 
-    if (instance->matrix != NULL)
+    if (COLLIDE_CameraAutoFace(camera) != 0)
+    {
+        startPoint.x = camera->focusPoint.x;
+        startPoint.y = camera->focusPoint.y;
+        startPoint.z = camera->focusPoint.z;
+    }
+    else if (instance->matrix != NULL)
     {
         model = instance->object->modelList[instance->currentModel];
 

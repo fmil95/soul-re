@@ -170,22 +170,25 @@ void HINT_StartHint(short hintNumber)
     unsigned int h;  // changed type in regards to decls.h
     unsigned int temp;  // not from decls.h
 
-    h = hintNumber + 55;
-
-    gHintSystem.flags = 0x3;
-
-    temp = gHintSystem.hintNumber = hintNumber;
-
-    if (temp >= 54)
+    if (!(GlobalSave->flags & 0x1))
     {
-        h = 108;
+        h = hintNumber + 55;
+
+        gHintSystem.flags = 0x3;
+
+        temp = gHintSystem.hintNumber = hintNumber;
+
+        if (temp >= 54)
+        {
+            h = 108;
+        }
+
+        gHintSystem.stringNumber = h;
+
+        gHintSystem.fadeTimer = 61440;
+
+        gHintSystem.spawningUnitID = gameTrackerX.playerInstance->currentStreamUnitID;
     }
-
-    gHintSystem.stringNumber = h;
-
-    gHintSystem.fadeTimer = 61440;
-
-    gHintSystem.spawningUnitID = gameTrackerX.playerInstance->currentStreamUnitID;
 }
 
 void HINT_StopHint()

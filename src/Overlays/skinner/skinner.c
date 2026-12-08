@@ -248,6 +248,18 @@ void SKINNER_Pupate(Instance *instance)
 
 void SKINNER_PursueEntry(Instance *instance)
 {
+    MonsterVars *mv; // not from debug symbols
+
+    mv = (MonsterVars *)instance->extraData;
+
+    if (mv->auxFlags & 0x7)
+    {
+        instance->flags &= ~0x800;
+        mv->auxFlags &= ~0x7;
+        MON_TurnOnBodySpheres(instance);
+        mv->avoidMask |= 0x10;
+    }
+
     MON_PursueEntry(instance);
 }
 
@@ -408,7 +420,6 @@ void SKINNER_SurpriseAttack(Instance *instance)
 
     if (instance->currentMainState != MONSTER_STATE_SURPRISEATTACK)
     {
-        mv->auxFlags &= ~2;
         mv->auxFlags &= ~7;
         FX_StopInstanceBurrow(instance);
         MON_TurnOnBodySpheres(instance);

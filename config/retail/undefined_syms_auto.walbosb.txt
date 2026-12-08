@@ -1,0 +1,3 @@
+monVersion = 0x800CFBA0;
+gFXT = 0x800D0CA8;
+gameTrackerX = 0x800D1010;

@@ -70,6 +70,9 @@ int func_880009B0(mcpsx_t *mcpsx);
 int func_880009F0(mcpsx_t *mcpsx);
 int func_88000A30(mcpsx_t *mcpsx, mcpsx_directory_t *directory, long *nfilesptr);
 long func_88000A90(long channel, mcpsx_directory_t *directory, long *nfilesptr);
+long func_88000B94(long *buf, long nbytes); // retail only
+void func_88000BD8(long *buf, long nbytes); // retail only
+int func_88000C08(long *buf, long nbytes); // retail only
 void func_88000B58(mcard_t *mcard);
 int func_88000B70();
 void func_88000B90(mcard_t *mcard, void *opaque, mcpsx_directory_t *directory, long *nfilesptr);

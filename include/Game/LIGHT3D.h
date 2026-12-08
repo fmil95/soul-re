@@ -10,5 +10,6 @@ void LIGHT_DrawShadow(MATRIX *wcTransform, Instance *instance, PrimPool *primPoo
 void LIGHT_SetMatrixForLightGroupInstance(Instance *instance, Level *level);
 void LIGHT_PresetInstanceLight(Instance *instance, short attenuate, MATRIX *lm);
 void LIGHT_CalcShadowPositions(GameTracker *gameTracker);
+void LIGHT_CalcLightValue(TFace *tface, Instance *instance, Terrain *terrain);;
 
 #endif

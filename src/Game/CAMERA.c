@@ -2954,7 +2954,7 @@ void CAMERA_GenericCameraProcess(Camera *camera)
 
     if (!(camera->instance_mode & 0x2000000))
     {
-        combat_cam_weight = 2048;
+        combat_cam_weight = 4096;
     }
 
     CAMERA_SetMaxVel(camera);
@@ -3870,6 +3870,7 @@ void CAMERA_StartLookaroundMode(Camera *camera)
 }
 
 static short CameraLookStickyFlag = 0;
+
 void CAMERA_StartSwimThrowMode(Camera *camera)
 {
     CameraLookStickyFlag = 0x1;
@@ -4359,7 +4360,7 @@ void CAMERA_UpdateFocusRotationX(Camera *camera, Instance *focusInstance)
         {
             tfaceFlag = 1;
 
-            camera->targetTilt = (CAMERA_CalcTilt(&normal, camera->focusRotation.z) * 9) / 16;
+            camera->targetTilt = (CAMERA_CalcTilt(&normal, camera->focusRotation.z) * 10) / 16;
 
             if (camera->targetTilt < -256)
             {
@@ -4863,6 +4864,7 @@ void CAMERA_DoPanicCheck(Camera *camera, CameraCollisionInfo *tmpcolInfo, Rotati
 }
 
 static short panic_count = 0;
+
 void CAMERA_Panic(Camera *camera, short min_dist)
 {
     Position targetCamPos;

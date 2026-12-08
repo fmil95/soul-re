@@ -308,17 +308,27 @@ StreamUnit *LoadLevels(char *baseAreaName, GameTracker *gameTracker)
     SVector offset;
     StreamUnit *streamUnit;
     static char oldArea[16] = {0};
+    int alreadyLoading; // not from decls.h
 
-    if (strlen(oldArea) != 0)
+    alreadyLoading = 0;
+
+    if (*(unsigned char *)oldArea != 0)
     {
         STREAM_AbortAreaLoad(oldArea);
     }
 
     strcpy(oldArea, baseAreaName);
 
-    LOAD_ChangeDirectory(baseAreaName);
+    streamUnit = STREAM_GetStreamUnitWithName(baseAreaName);
 
-    streamUnit = STREAM_LoadLevel(baseAreaName, NULL, 0);
+    if (streamUnit == NULL)
+    {
+        alreadyLoading = 1;
+
+        LOAD_ChangeDirectory(baseAreaName);
+
+        streamUnit = STREAM_LoadLevel(baseAreaName, NULL, 0);
+    }
 
     if (streamUnit->used == 1)
     {
@@ -330,6 +340,15 @@ StreamUnit *LoadLevels(char *baseAreaName, GameTracker *gameTracker)
         while (streamUnit->used == 1)
         {
             GAMELOOP_WaitForLoad();
+        }
+
+        if (alreadyLoading == 0)
+        {
+            LOAD_ChangeDirectory(baseAreaName);
+
+            streamUnit = STREAM_LoadLevel(baseAreaName, NULL, 0);
+
+            STREAM_DumpLoadingObjects();
         }
 
         STREAM_NextLoadFromHead();
@@ -353,6 +372,10 @@ StreamUnit *LoadLevels(char *baseAreaName, GameTracker *gameTracker)
 
     else
     {
+        LOAD_ChangeDirectory(baseAreaName);
+
+        streamUnit = STREAM_LoadLevel(baseAreaName, NULL, 0);
+
         STREAM_DumpLoadingObjects();
 
         STREAM_LoadMainVram(gameTracker, baseAreaName, streamUnit);
@@ -1261,7 +1284,7 @@ void GAMELOOP_DisplayFrame(GameTracker *gameTracker)
                 {
                     draw = 1;
                 }
-                else if ((theCamera.instance_mode & 0x2000000))
+                else if (((theCamera.instance_mode & 0x2000000)) && (streamPortal2->toStreamUnit != NULL))
                 {
                     int streamID;
                     Instance *instance;
@@ -1801,15 +1824,15 @@ void GAMELOOP_Process(GameTracker *gameTracker)
 
         if (gameTrackerX.gameMode != 6)
         {
+            if (gameTrackerX.SwitchToNewStreamUnit == 1)
+            {
+                INSTANCE_Post(gameTrackerX.playerInstance, 0x4000006, 0);
+
+                STREAM_MoveIntoNewStreamUnit();
+            }
+
             if (!(gameTrackerX.streamFlags & 0x100000))
             {
-                if (gameTrackerX.SwitchToNewStreamUnit == 1)
-                {
-                    INSTANCE_Post(gameTrackerX.playerInstance, 0x4000006, 0);
-
-                    STREAM_MoveIntoNewStreamUnit();
-                }
-
                 if ((VRAM_NeedToUpdateMorph != 0) && (STREAM_IsCdBusy(NULL) == 0))
                 {
                     VRAM_UpdateMorphPalettes();
@@ -1852,7 +1875,10 @@ void GAMELOOP_Process(GameTracker *gameTracker)
                 EVENT_ResetAllOneTimeVariables();
             }
 
-            EVENT_ProcessHints();
+            if (!(GlobalSave->flags & 0x1))
+            {
+                EVENT_ProcessHints();
+            }
 
             for (d = 0; d < 16; d++)
             {

@@ -285,6 +285,8 @@ void StateHandlerWarpGate(CharacterState *In, int CurrentSection, intptr_t Data)
 
     anim = G2EmulationQueryAnimation(In, CurrentSection);
 
+    gameTrackerX.streamFlags |= 0x4;
+
     while ((Ptr = PeekMessageQueue(&In->SectionList[CurrentSection].Event)) != NULL)
     {
         switch (Ptr->ID)
@@ -329,12 +331,12 @@ void StateHandlerWarpGate(CharacterState *In, int CurrentSection, intptr_t Data)
             {
                 if ((*PadData & 0x4))
                 {
-                    WARPGATE_IncrementIndex();
+                    WARPGATE_DecrementIndex();
                 }
 
                 if ((*PadData & 0x8))
                 {
-                    WARPGATE_DecrementIndex();
+                    WARPGATE_IncrementIndex();
                 }
 
                 if ((*PadData & 0x1))

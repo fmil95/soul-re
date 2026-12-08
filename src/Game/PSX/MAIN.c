@@ -50,6 +50,8 @@ static char D_800D099C[] = "CD ERROR: file %s not in bigfile\n"; /* unused */
 
 static char D_800D09C0[] = "CD ERROR: file %x not in bigfile\n"; /* unused */
 
+static char D_800CE778[] = "CD ERROR: File %s does not exist\n"; /* unused */
+
 int _ramsize = 0x200000; /* unused */
 
 int _stacksize = 0x4000; /* unused */
@@ -548,6 +550,9 @@ void MAIN_MainMenuInit()
 
     mainMenuMode = 0;
     mainMenuTimeOut = 0;
+
+    setRGB0(&clearRect[0], 0, 0, 0);
+    setRGB0(&clearRect[1], 0, 0, 0);
 
     temp = sfxFileName;
 

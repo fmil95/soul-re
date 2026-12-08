@@ -43,7 +43,7 @@ const MonsterFunctionTable KAIN_FunctionTable =
     KAIN_Message,
     KAIN_StateChoiceTable,
     monVersion,
-    "Jul 14 1999"
+    OVERLAY_BUILD_DATE
 };
 
 Instance *KAIN_PickUpReaver(Instance *instance)

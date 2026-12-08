@@ -246,9 +246,16 @@ void razSpectralShift()
 
             if (inst != NULL)
             {
-                INSTANCE_Post(inst, 0x800008, 4);
+                if (Raziel.Senses.heldClass == 8)
+                {
+                    INSTANCE_PlainDeath(razGetHeldItem());
+                }
+                else
+                {
+                    INSTANCE_Post(inst, 0x800008, 4);
 
-                razSetFadeEffect(4096, 0, 256);
+                    razSetFadeEffect(4096, 0, 256);
+                }
             }
 
             gameTrackerX.playerInstance->flags2 |= 0x8000000;
@@ -323,13 +330,7 @@ int RAZIEL_OkToShift()
         {
             if ((Raziel.Abilities & 0x40))
             {
-                if (!(Raziel.Abilities & 0x10))
-                {
-                    FONT_Print("\nYOU CAN NOT HAVE SHIFT ANYTIME WITHOUT THE SWIM ABILITY");
-                    FONT_Print("\nBEAT THE ALUKA BOSS THEN WIN THE SECOND KAIN ENCOUNTER");
-
-                    return 0;
-                }
+                return (Raziel.Abilities & 0x10) > 0;
             }
             else
             {
@@ -615,11 +616,14 @@ void razReaverPickup(Instance *instance, Instance *soulReaver)
 
 void razReaverImbue(int reaverType)
 {
-    Raziel.currentSoulReaver = reaverType;
+    if ((reaverType == 1) || (reaverType == 2) || (reaverType == 6))
+    {
+        Raziel.currentSoulReaver = reaverType;
 
-    debugRazielFlags2 = 1 << (reaverType + 9);
+        debugRazielFlags2 = 1 << (reaverType + 9);
 
-    INSTANCE_Post(Raziel.soulReaver, 0x800103, reaverType);
+        INSTANCE_Post(Raziel.soulReaver, 0x800103, reaverType);
+    }
 }
 
 int razGetReaverFromMask(int reaverMask)

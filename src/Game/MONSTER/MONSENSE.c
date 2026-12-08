@@ -173,7 +173,7 @@ MonsterIR *MONSENSE_FirstSense(Instance *instance, Instance *sensed)
         if (whatAmI & allegiances->allies)
         {
             mir->mirFlags |= 2;
-            if (((Object *)sensed->extraData)->oflags & 0x100000)
+            if ((whatAmI & 0xA) && (((Object *)sensed->extraData)->oflags & 0x100000))
             {
                 mir->mirFlags |= 0x12;
             }

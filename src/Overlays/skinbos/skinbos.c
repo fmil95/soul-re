@@ -46,7 +46,7 @@ const MonsterFunctionTable SKINBOS_FunctionTable =
     SKINBOS_Message,
     SKINBOS_StateChoiceTable,
     monVersion,
-    "Jul 14 1999"
+    OVERLAY_BUILD_DATE
 };
 
 int SKINBOS_Turn(Instance *instance, Position *target, int limit)
@@ -1361,19 +1361,26 @@ void SKINBOS_Hit(Instance *instance)
 
     if (vars != NULL)
     {
-        if (vars->anim_state == 10 || vars->anim_state == 11)
+        if (mv->mvFlags & 0x4)
         {
-            SKINBOS_HandleOneShotAnims(instance);
+            MON_SwitchState(instance, MONSTER_STATE_IDLE);
         }
         else
         {
-            vars->anim_state = 0;
-        }
+            if (vars->anim_state == 10 || vars->anim_state == 11)
+            {
+                SKINBOS_HandleOneShotAnims(instance);
+            }
+            else
+            {
+                vars->anim_state = 0;
+            }
 
-        if (instance->flags2 & 0x10)
-        {
-            MON_PlayCombatIdle(instance, 2);
-            MON_SwitchState(instance, MONSTER_STATE_COMBAT);
+            if (instance->flags2 & 0x10)
+            {
+                MON_PlayCombatIdle(instance, 2);
+                MON_SwitchState(instance, MONSTER_STATE_COMBAT);
+            }
         }
 
         MON_DefaultQueueHandler(instance);

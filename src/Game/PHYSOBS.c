@@ -1,4 +1,5 @@
 #include "Game/PHYSOBS.h"
+#include "Game/DEBUG.h"
 #include "Game/MATH3D.h"
 #include "Game/PHYSICS.h"
 #include "Game/STATE.h"
@@ -255,7 +256,14 @@ void SetThrowDirection(Instance *instance, Instance *parent, evObjectThrowData *
 
         instance->zVel = 0;
 
-        matrix = (MATRIX *)INSTANCE_Query(itarget, queryLookatMatrix);
+        if (itarget->object->modelList[itarget->currentModel]->numSegments >= 2)
+        {
+            matrix = &itarget->matrix[1];
+        }
+        else
+        {
+            matrix = &itarget->matrix[0];
+        }
 
         if (ABS(instance->xVel) > ABS(instance->yVel))
         {
@@ -1575,7 +1583,7 @@ void InitPhysicalObject(Instance *instance, GameTracker *gameTracker)
             G2EmulationInstanceSetMode(instance, 0, 2);
         }
 
-        if ((collectibleProp->collectClass == 2) && (gameTrackerX.playerInstance != NULL) && (!(INSTANCE_Query(gameTrackerX.playerInstance, queryRazielAbilities) & 0xFC0000)))
+        if ((collectibleProp->collectClass == 2) && (gameTrackerX.playerInstance != NULL) && (!((INSTANCE_Query(gameTrackerX.playerInstance, queryRazielAbilities) | debugRazielFlags3) & 0xFC0000)))
         {
             instance->flags |= 0x20;
         }

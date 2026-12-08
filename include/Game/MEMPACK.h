@@ -4,6 +4,7 @@
 #include "common.h"
 
 char *MEMPACK_Malloc(unsigned long allocSize, unsigned char memType);
+char *MEMPACK_MallocFailOk(unsigned long allocSize, unsigned char memType); // retail only 
 void MEMPACK_Free(char *address);
 long MEMPACK_MemoryValidFunc(char *address);
 unsigned long MEMPACK_Size(char *address);

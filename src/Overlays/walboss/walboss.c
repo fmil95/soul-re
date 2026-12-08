@@ -51,7 +51,7 @@ const MonsterFunctionTable WALBOSS_FunctionTable =
     WALBOSS_Message,
     WALBOSS_StateChoiceTable,
     monVersion,
-    "Jul 14 1999"
+    OVERLAY_BUILD_DATE
 };
 
 void FX_StartInstanceBurrow(Instance *instance, Level *level, TFace *tface)
@@ -742,7 +742,11 @@ void WALBOSS_Message(Instance *instance, unsigned long message, unsigned long da
                 MON_SwitchStateDoEntry(instance, MONSTER_STATE_IDLE);
             }
 
-            INSTANCE_Post(vars->thornInst, 0x1000017, 0);
+            if (vars->thornInst != NULL) 
+            {
+                INSTANCE_Post(vars->thornInst, 0x1000017, 0);
+            }
+            
             break;
         case 0x1000017:
             switch (data)

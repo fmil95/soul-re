@@ -4,6 +4,15 @@
 #include "Game/PLAN/PLANPOOL.h"
 #include "Game/MATH3D.h"
 
+int PLANSRCH_ValidNode(PlanningNode *node, int validNodeTypes)
+{
+    int mask;
+
+    mask = 1 << node->nodeType;
+
+    return (validNodeTypes & mask) != 0;
+}
+
 PlanningNode *PLANSRCH_FindNodeToExpand(PlanningNode *planningPool, PlanningNode *goalNode, int validNodeTypes)
 {
     int i;
@@ -18,7 +27,7 @@ PlanningNode *PLANSRCH_FindNodeToExpand(PlanningNode *planningPool, PlanningNode
 
     for (currentNode = planningPool, i = 0; i < poolManagementData->numNodesInPool; currentNode++, i++)
     {
-        if (((validNodeTypes >> currentNode->nodeType) & 0x1) && ((currentNode->flags & 0x1) && (!(currentNode->flags & 0x2))))
+        if ((PLANSRCH_ValidNode(currentNode, validNodeTypes) != 0) && ((currentNode->flags & 0x1) && (!(currentNode->flags & 0x2))))
         {
             valueForCurrentNode = currentNode->cost + MATH3D_LengthXYZ(currentNode->pos.x - goalNode->pos.x, currentNode->pos.y - goalNode->pos.y, currentNode->pos.z - goalNode->pos.z);
 
@@ -112,7 +121,7 @@ PlanningNode *PLANSRCH_FindPathInGraph(PlanningNode *planningPool, PlanningNode 
 
     startNode->flags |= 0x1;
 
-    if (PLANPOOL_AreTwoNodesConnected(startNode, goalNode, planningPool) != 0)
+    if ((PLANPOOL_AreTwoNodesConnected(startNode, goalNode, planningPool) != 0) && ((PLANSRCH_ValidNode(startNode, validNodeTypes) != 0) && (PLANSRCH_ValidNode(goalNode, validNodeTypes) != 0)))
     {
         goalNode->parent = startNode - planningPool;
 

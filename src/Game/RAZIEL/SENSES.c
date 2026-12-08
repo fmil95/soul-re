@@ -223,7 +223,10 @@ void UpdateEngagementList(evCollideInstanceStatsData *Ptr, Player *player)
                 switch (collectibleProp->collectClass)
                 {
                 case 1:
-                    Raziel.HealthBalls++;
+                    if (++Raziel.HealthBalls > 15)
+                    {
+                        Raziel.HealthBalls = 15;
+                    }
 
                     if (Raziel.HealthScale < ((Raziel.HealthBalls / 5) + 1))
                     {
@@ -258,9 +261,15 @@ void UpdateEngagementList(evCollideInstanceStatsData *Ptr, Player *player)
                     {
                         Raziel.Abilities |= ability_bit;
 
+                        Raziel.GlyphManaMax += (collectibleProp->collectValue & 0xFF00) >> 8;
+
+                        if ((unsigned short)Raziel.GlyphManaMax > 52)
+                        {
+                            Raziel.GlyphManaMax = 52;
+                        }
+
                         debugRazielFlags1 = Raziel.Abilities;
 
-                        Raziel.GlyphManaMax += (collectibleProp->collectValue & 0xFF00) >> 8;
                         Raziel.GlyphManaBalls = Raziel.GlyphManaMax;
                     }
 
@@ -268,6 +277,12 @@ void UpdateEngagementList(evCollideInstanceStatsData *Ptr, Player *player)
                 }
                 case 5:
                     Raziel.GlyphManaMax += collectibleProp->collectValue;
+
+                    if ((unsigned short)Raziel.GlyphManaMax > 52)
+                    {
+                        Raziel.GlyphManaMax = 52;
+                    }
+
                     Raziel.GlyphManaBalls = Raziel.GlyphManaMax;
 
                     INSTANCE_Post(Ptr->instance, 0x800026, 0);

@@ -487,11 +487,6 @@ void PIPE3D_InstanceListTransformAndDrawFunc(StreamUnit *unit, unsigned long **o
                     LIGHT_DrawShadow(cameraCore->wcTransform, instance, primPool, ot);
                 }
 
-                if (instance->additionalDrawFunc != NULL)
-                {
-                    ((AdditionalDrawFunc *)instance->additionalDrawFunc)(cameraCore->wcTransform, instance, vertexPool, primPool, ot);
-                }
-
                 gameTrackerX.visibleInstances++;
 
                 instance->flags |= 0x200;

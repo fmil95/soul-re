@@ -1,4 +1,5 @@
 #include "Game/MONSTER/MONAPI.h"
+#include "Game/SOUND.h"
 #include "Game/SAVEINFO.h"
 #include "Game/GAMELOOP.h"
 #include "Game/MONSTER/MONSTER.h"
@@ -100,7 +101,7 @@ void MonsterInit(Instance *instance, GameTracker *gameTracker)
     }
     else
     {
-        mv = (MonsterVars *)MEMPACK_Malloc(608, MEMORY_TYPE_MONSTERDATA);
+        mv = (MonsterVars *)MEMPACK_Malloc(sizeof(MonsterVars) + 180, MEMORY_TYPE_MONSTERDATA);
 
         instance->extraData = mv;
 
@@ -121,7 +122,7 @@ void MonsterInit(Instance *instance, GameTracker *gameTracker)
         }
         else
         {
-            memset(mv, 0, 608); // TODO: third parameter needs changing to sizeof a struct (and maybe some arithmetic operation?)
+            memset(mv, 0, sizeof(MonsterVars) + 180); // TODO: the extra 180 bytes need identifying
 
             InitMessageQueue(&mv->messageQueue);
 
@@ -323,7 +324,7 @@ void MonsterCollide(Instance *instance, GameTracker *gameTracker)
                 SendHitObject(instance, collideInfo->inst1, 2);
                 break;
             case 5:
-                if ((collideInfo->offset.z < -50) && (!(((MonsterAttributes *)instance->data)->whatAmI & 0x10004)))
+                if ((!(instance->flags2 & 0x8000000)) && (collideInfo->offset.z < -50) && (!(((MonsterAttributes *)instance->data)->whatAmI & 0x10004)))
                 {
                     INSTANCE_Post(instance, 0x40017, 6);
                 }
@@ -606,6 +607,13 @@ void MonsterMessage(Instance *instance, unsigned long message, unsigned long dat
             if (mv->enemy != NULL)
             {
                 mv->enemy->mirFlags &= ~0x1000;
+            }
+
+            if ((mv->causeOfDeath == MONSTER_CAUSEOFDEATH_WATER) && (mv->effect != NULL))
+            {
+                SndEndLoop((unsigned long)mv->effect);
+
+                mv->effect = NULL;
             }
 
             break;

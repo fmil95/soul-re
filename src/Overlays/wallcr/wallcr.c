@@ -41,6 +41,7 @@ MonsterStateChoice WALLCR_StateChoiceTable[] =
     {MONSTER_STATE_STUNNED, {WALLCR_StunnedEntry, WALLCR_Stunned}},
     {MONSTER_STATE_THROWN, {WALLCR_ThrownEntry, WALLCR_Thrown}},
     {MONSTER_STATE_PUPATE, {WALLCR_PupateEntry, WALLCR_Pupate}},
+    {MONSTER_STATE_FALL, {WALLCR_FallEntry, WALLCR_Fall}},
     {-1, {NULL, NULL}},
 };
 
@@ -590,10 +591,6 @@ void WALLCR_AttachEntry(Instance *instance, Position *point, Normal *norm)
 
             MON_PlayAnimFromList(instance, ((MonsterAttributes *)instance->data)->auxAnimList, 0, 1);
         }
-        else
-        {
-            printf("oh shit, too high\n");
-        }
     }
 }
 
@@ -951,6 +948,8 @@ int WALLCR_MoveToDestination(Instance *instance, Position *target)
                 {
                     MON_SwitchState(instance, MONSTER_STATE_PURSUE);
                 }
+
+                WALLCR_DetachEntry(instance, NULL);
             }
             else if (WALLCR_ShouldJumpOn(instance) != 0)
             {
@@ -1410,14 +1409,20 @@ void WALLCR_Wander(Instance *instance)
 
 void WALLCR_FallEntry(Instance *instance)
 {
-    if (((MonsterVars *)instance->extraData)->auxFlags & 0x4)
-    {
-        MON_SwitchStateDoEntry(instance, MONSTER_STATE_IDLE);
-    }
-    else
-    {
-        MON_FallEntry(instance);
-    }
+    MonsterVars *mv; // not from debug symbols
+
+    mv = (MonsterVars *)instance->extraData;
+
+    WALLCR_DisableControllers(instance);
+
+    mv->mvFlags  &= ~0x800;
+    mv->auxFlags &= ~0x4;
+
+    instance->zAccl = -16;
+
+    instance->rotation.x = instance->rotation.y = 0;
+
+    MON_FallEntry(instance);
 }
 
 void WALLCR_Fall(Instance *instance)

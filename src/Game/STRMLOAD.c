@@ -14,6 +14,8 @@ static LoadQueueEntry LoadQueue[40];
 
 static int loadFromHead = 0;
 
+static int loadMallocFailOk = 0; // name not from debug symbols
+
 static int gCurDir = 0;
 
 static LoadQueueEntry *loadFree;
@@ -29,9 +31,14 @@ void STREAM_NextLoadFromHead()
     loadFromHead = 1;
 }
 
+void func_8005FB28()
+{
+    loadMallocFailOk = 1;
+}
+
 void STREAM_NextLoadAsNormal()
 {
-    loadFromHead = 0;
+    loadMallocFailOk = loadFromHead = 0;
 }
 
 void STREAM_InitLoader(char *bigFileName, char *voiceFileName)
@@ -186,11 +193,6 @@ int STREAM_PollLoadQueue()
 
         queueEntry = loadHead;
 
-        if (gameTrackerX.debugFlags < 0)
-        {
-            FONT_Print("%s status %d\n", &queueEntry->loadEntry.fileName, queueEntry->status);
-        }
-
         if ((!(gameTrackerX.gameFlags & 0x800)) || ((queueEntry->status != 1) && (queueEntry->status != 5) && (queueEntry->status != 8) && (queueEntry->status != 10)))
         {
             switch (queueEntry->status)
@@ -198,9 +200,7 @@ int STREAM_PollLoadQueue()
             case 2:
                 if (LOAD_IsFileLoading() == 0)
                 {
-                    queueEntry->endLoadTime = TIMER_GetTimeMS() - queueEntry->endLoadTime;
-
-                    if (queueEntry->relocateBinary != 0)
+                    if ((queueEntry->relocateBinary != 0) && (queueEntry->loadEntry.loadAddr != NULL))
                     {
                         long size;
 
@@ -222,7 +222,7 @@ int STREAM_PollLoadQueue()
                     {
                         queueEntry->status = 4;
 
-                        if (queueEntry->mempackUsed != 0)
+                        if ((queueEntry->mempackUsed != 0) && (queueEntry->loadEntry.loadAddr != NULL))
                         {
                             MEMPACK_SetMemoryDoneStreamed((char *)queueEntry->loadEntry.loadAddr);
                         }
@@ -237,27 +237,25 @@ int STREAM_PollLoadQueue()
 
                 STREAM_RemoveQueueHead();
 
-                if (queueEntry->mempackUsed != 0)
+                if ((queueEntry->mempackUsed != 0) && (queueEntry->loadEntry.loadAddr != NULL))
                 {
                     MEMPACK_SetMemoryDoneStreamed((char *)queueEntry->loadEntry.loadAddr);
                 }
-
-                STREAM_NextLoadFromHead();
 
                 if (queueEntry->loadEntry.retFunc != NULL)
                 {
                     void (*retFunc)(void *, void *, void *); // not from decls.h
 
+                    STREAM_NextLoadFromHead();
+
                     retFunc = queueEntry->loadEntry.retFunc;
 
                     retFunc(queueEntry->loadEntry.loadAddr, queueEntry->loadEntry.retData, queueEntry->loadEntry.retData2);
-                }
 
-                STREAM_NextLoadAsNormal();
+                    STREAM_NextLoadAsNormal();
+                }
                 break;
             case 1:
-                queueEntry->endLoadTime = TIMER_GetTimeMS();
-
                 LOAD_NonBlockingReadFile(&queueEntry->loadEntry);
 
                 if (LOAD_ChangeDirectoryFlag() != 0)
@@ -265,8 +263,6 @@ int STREAM_PollLoadQueue()
                     LoadQueueEntry *newQueue;
 
                     newQueue = STREAM_AddQueueEntryToHead();
-
-                    sprintf(&newQueue->loadEntry.fileName[0], "(%d)", queueEntry->loadEntry.dirHash);
 
                     newQueue->loadEntry.dirHash = queueEntry->loadEntry.dirHash;
                     newQueue->loadEntry.fileHash = 0;
@@ -277,14 +273,17 @@ int STREAM_PollLoadQueue()
                 {
                     queueEntry->status = 2;
 
-                    if (queueEntry->mempackUsed != 0)
+                    if (queueEntry->loadEntry.loadAddr != NULL)
                     {
-                        MEMPACK_SetMemoryBeingStreamed((char *)queueEntry->loadEntry.loadAddr);
-                    }
+                        if (queueEntry->mempackUsed != 0)
+                        {
+                            MEMPACK_SetMemoryBeingStreamed((char *)queueEntry->loadEntry.loadAddr);
+                        }
 
-                    if (queueEntry->loadEntry.retPointer != NULL)
-                    {
-                        *queueEntry->loadEntry.retPointer = queueEntry->loadEntry.loadAddr;
+                        if (queueEntry->loadEntry.retPointer != NULL)
+                        {
+                            *queueEntry->loadEntry.retPointer = queueEntry->loadEntry.loadAddr;
+                        }
                     }
                 }
 
@@ -292,7 +291,11 @@ int STREAM_PollLoadQueue()
             case 5:
                 queueEntry->loadEntry.loadAddr = LOAD_InitBuffers();
 
-                queueEntry->endLoadTime = TIMER_GetTimeMS();
+                if (queueEntry->loadEntry.loadAddr == NULL)
+                {
+                    queueEntry->status = 6;
+                    break;
+                }
 
                 LOAD_CD_ReadPartOfFile(&queueEntry->loadEntry);
 
@@ -301,8 +304,6 @@ int STREAM_PollLoadQueue()
                     LoadQueueEntry *newQueue;
 
                     newQueue = STREAM_AddQueueEntryToHead();
-
-                    sprintf(&newQueue->loadEntry.fileName[0], "(%d)", queueEntry->loadEntry.dirHash);
 
                     newQueue->loadEntry.dirHash = queueEntry->loadEntry.dirHash;
                     newQueue->loadEntry.fileHash = 0;
@@ -322,8 +323,6 @@ int STREAM_PollLoadQueue()
             case 6:
                 if (LOAD_IsFileLoading() == 0)
                 {
-                    queueEntry->endLoadTime = TIMER_GetTimeMS() - queueEntry->endLoadTime;
-
                     queueEntry->status = 4;
 
                     STREAM_RemoveQueueHead();
@@ -343,7 +342,7 @@ int STREAM_PollLoadQueue()
                 VOICEXA_Play(queueEntry->loadEntry.fileHash, 0);
                 break;
             case 9:
-                if (VOICEXA_IsPlaying() == 0)
+                if (VOICEXA_IsPlayingOrPaused() == 0)
                 {
                     LOAD_InitCdStreamMode();
 
@@ -352,8 +351,6 @@ int STREAM_PollLoadQueue()
 
                 break;
             case 10:
-                queueEntry->endLoadTime = TIMER_GetTimeMS();
-
                 if (LOAD_ChangeDirectoryByID(queueEntry->loadEntry.dirHash) == 0)
                 {
                     DEBUG_FatalError("Could not read directory hash %d\n", queueEntry->loadEntry.dirHash);
@@ -364,8 +361,6 @@ int STREAM_PollLoadQueue()
             case 11:
                 if (LOAD_IsFileLoading() == 0)
                 {
-                    queueEntry->endLoadTime = TIMER_GetTimeMS() - queueEntry->endLoadTime;
-
                     STREAM_RemoveQueueHead();
                 }
 
@@ -386,10 +381,7 @@ LoadQueueEntry *STREAM_SetUpQueueEntry(char *fileName, void *retFunc, void *retD
 
     currentEntry = (fromhead != 0) ? STREAM_AddQueueEntryToHead() : STREAM_AddQueueEntryToTail();
 
-    strcpy(currentEntry->loadEntry.fileName, fileName);
-
     currentEntry->loadEntry.fileHash = LOAD_HashName(fileName);
-    currentEntry->loadEntry.dirHash = LOAD_GetSearchDirectory();
 
     currentEntry->loadEntry.posInFile = 0;
 
@@ -435,6 +427,10 @@ void STREAM_QueueNonblockingLoads(char *fileName, unsigned char memType, void *r
     currentEntry->mempackUsed = 1;
 
     currentEntry->loadEntry.memType = memType;
+
+    currentEntry->loadEntry.mallocFailOk = loadMallocFailOk;
+
+    loadMallocFailOk = 0;
 
     currentEntry->relocateBinary = relocateBinary;
 
@@ -506,11 +502,9 @@ void LOAD_PlayXA(int number)
 
     currentEntry = STREAM_AddQueueEntryToTail();
 
-    currentEntry->status = 8;
-
     currentEntry->loadEntry.fileHash = number;
 
-    memcpy(currentEntry->loadEntry.fileName, "voice", sizeof("voice"));
+    currentEntry->status = 8;
 }
 
 long *LOAD_ReadFile(char *fileName, unsigned char memType)
@@ -537,8 +531,6 @@ void LOAD_ChangeDirectory(char *name)
     currentEntry->loadEntry.fileHash = 0;
 
     currentEntry->status = 10;
-
-    sprintf(&currentEntry->loadEntry.fileName[0], "dir %s", name);
 }
 
 void LOAD_AbortDirectoryChange(char *name)

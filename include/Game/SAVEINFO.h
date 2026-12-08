@@ -45,4 +45,11 @@ SavedBasic *SAVE_GetSavedNextEvent(long areaID, SavedBasic *curSave);
 extern GlobalSaveTracker *GlobalSave;
 extern char monVersion[];
 
+// Build date the boss overlays store after monVersion 
+#ifndef VERSION_RETAIL
+#define OVERLAY_BUILD_DATE "Jul 14 1999"
+#else
+#define OVERLAY_BUILD_DATE "Jul 28 1999"
+#endif
+
 #endif

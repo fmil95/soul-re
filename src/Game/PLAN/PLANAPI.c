@@ -123,7 +123,7 @@ int PLANAPI_AddNodeOfTypeToPool(Position *pos, int type)
 
     foundHit = PLANCOLL_CheckUnderwaterPoint(pos);
 
-    if (foundHit != -1)
+    if (((gameTrackerX.gameData.asmData.MorphType != 1) || (gameTrackerX.gameData.asmData.MorphTime != 1000)) && (foundHit != -1))
     {
         PLANPOOL_AddNodeToPool(pos, planningPool, (type & 0x7) | 0x18, 0, foundHit);
 
@@ -276,6 +276,39 @@ int PLANAPI_PassThroughHit(PlanningNode *node1, PlanningNode *node2)
     return 0;
 }
 
+int PLANAPI_CheckTargetToEnemyNode(PlanningNode **node1, PlanningNode **node2) 
+{
+    PlanningNode *planningPool;
+    PlanningNode *targetNode;
+    PlanningNode *enemyNode;
+
+    planningPool = (PlanningNode *)gameTrackerX.planningPool;
+
+    targetNode = PLANPOOL_GetFirstNodeOfSource(planningPool, 2);
+    enemyNode  = PLANPOOL_GetFirstNodeOfSource(planningPool, 3);
+
+    if ((targetNode != NULL) && (enemyNode != NULL))
+    {
+        int targetIndex; // not from debug symbols
+        int enemyIndex;  // not from debug symbols
+
+        targetIndex = targetNode - planningPool;
+        enemyIndex  = enemyNode - planningPool;
+
+        if (((targetNode->connectionStatus & (1 << enemyIndex))) && ((enemyNode->connectionStatus & (1 << targetIndex))))
+        {
+            return 0;
+        }
+
+        *node1 = targetNode;
+        *node2 = enemyNode;
+
+        return 1;
+    }
+
+    return 0;
+}
+
 void PLANAPI_UpdatePlanningDatabase(GameTracker *gameTracker, Instance *player)
 {
     PlanningNode *planningPool;
@@ -300,8 +333,11 @@ void PLANAPI_UpdatePlanningDatabase(GameTracker *gameTracker, Instance *player)
         poolManagementData->state = 2;
         break;
     case 2:
-        node1 = PLAN_FindNodeMostInNeedOfConnectivityExpansion(planningPool);
-        node2 = PLANPOOL_GetClosestUnexploredValidNeighbor(node1, planningPool);
+        if (PLANAPI_CheckTargetToEnemyNode(&node1, &node2) == 0)
+        {
+            node1 = PLAN_FindNodeMostInNeedOfConnectivityExpansion(planningPool);
+            node2 = PLANPOOL_GetClosestUnexploredValidNeighbor(node1, planningPool);
+        }
 
         poolManagementData->state = 1;
 
@@ -551,4 +587,10 @@ int PLANAPI_FindClosestNodePositionInUnit(StreamUnit *streamUnit, Position *targ
     }
 
     return res;
+}
+
+void PLANAPI_HandlePlaneShift() 
+{
+    PLANAPI_DeleteNodesFromPoolByType(2);
+    PLANAPI_DeleteNodesFromPoolByType(3);
 }

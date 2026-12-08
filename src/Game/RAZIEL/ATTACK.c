@@ -1087,6 +1087,10 @@ void StateHandlerThrow2(CharacterState *In, int CurrentSection, intptr_t Data)
 
                         INSTANCE_Post(Raziel.soulReaver, 0x800104, 0);
 
+                        Raziel.playerEvent |= 0x400;
+
+                        razSetPlayerEventHistory(0x400);
+
                         Raziel.effectsFlags |= 0x4;
 
                         razSetupSoundRamp(In->CharacterInstance, (SoundRamp *)&Raziel.soundHandle, 12, -100, 0, 50, 85, 184320, 10000);
@@ -1171,6 +1175,8 @@ void StateHandlerThrow2(CharacterState *In, int CurrentSection, intptr_t Data)
             if (Raziel.throwInstance != NULL)
             {
                 EnMessageQueueData(&In->SectionList[CurrentSection].Event, 0x100000, 0);
+
+                razSetFadeEffect(In->CharacterInstance->fadeValue, 0, -PlayerData->throwFadeInRate);
             }
 
             break;
@@ -1208,6 +1214,8 @@ void StateHandlerThrow2(CharacterState *In, int CurrentSection, intptr_t Data)
                 else if ((!(ControlFlag & 0x4000)) && (Raziel.invincibleTimer == 0))
                 {
                     StateSwitchStateCharacterDataDefault(In, StateHandlerHitReaction, Ptr->Data);
+
+                    razSetFadeEffect(In->CharacterInstance->fadeValue, 0, -PlayerData->throwFadeOutRate);
 
                     CAMERA_ForceEndLookaroundMode(&theCamera);
                 }
@@ -1589,6 +1597,8 @@ void StateHandlerGrab(CharacterState *In, int CurrentSection, intptr_t Data)
 
             if (Inst != NULL)
             {
+                gameTrackerX.streamFlags |= 0x4;
+
                 INSTANCE_Post(Inst, 0x1000003, SetMonsterThrownData(In->CharacterInstance, &In->CharacterInstance->rotation, 100));
 
                 Inst = razGetHeldItem();
@@ -1692,6 +1702,8 @@ void StateHandlerGrab(CharacterState *In, int CurrentSection, intptr_t Data)
 
                     if (Inst != NULL)
                     {
+                        gameTrackerX.streamFlags |= 0x4;
+
                         INSTANCE_Post(Inst, 0x1000003, SetMonsterThrownData(In->CharacterInstance, &In->CharacterInstance->rotation, 100));
 
                         Inst = razGetHeldItem();
@@ -1716,6 +1728,8 @@ void StateHandlerGrab(CharacterState *In, int CurrentSection, intptr_t Data)
 
                 if (Inst != NULL)
                 {
+                    gameTrackerX.streamFlags |= 0x4;
+
                     INSTANCE_Post(Inst, 0x1000003, SetMonsterThrownData(In->CharacterInstance, &In->CharacterInstance->rotation, 10));
 
                     Inst = razGetHeldItem();
@@ -1738,6 +1752,8 @@ void StateHandlerGrab(CharacterState *In, int CurrentSection, intptr_t Data)
 
                 if (Inst != NULL)
                 {
+                    gameTrackerX.streamFlags |= 0x4;
+
                     INSTANCE_Post(Inst, 0x1000003, SetMonsterThrownData(In->CharacterInstance, &In->CharacterInstance->rotation, 10));
                 }
 

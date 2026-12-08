@@ -11,6 +11,7 @@ void voiceCmdResume(XAVoiceTracker *vt, short cmdParam);
 void voiceCmdNull(XAVoiceTracker *vt, short cmdParam);
 void VOICEXA_Play(int voiceIndex, int queueRequests);
 int VOICEXA_IsPlaying();
+int VOICEXA_IsPlayingOrPaused(); // retail only
 void VOICEXA_Tick();
 void VOICEXA_Resume();
 void VOICEXA_Pause();

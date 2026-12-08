@@ -1,0 +1,11 @@
+# Hand-corrected retail subsegment starts, applied by tools/retail/gen_yaml.py.
+#   <unit> <text|rodata|data|sdata> <retail file offset>
+
+# PLANSRCH_ValidNode (new in retail, 0x80099EC0) opens PLANSRCH; the automatic mapping put it in PLANPOOL.
+Game/PLAN/PLANSRCH text 0x08A6C0
+
+# INSTANCE_ClearTfaces (new in retail, 0x80031E70) opens INSTANCE; the automatic mapping put it in GAMEPAD.
+Game/INSTANCE text 0x022670
+
+# LOAD3D's retail-only "CD ERROR: File %x does not exist\n" string (0x800CE6F0) opens its sdata.
+Game/LOAD3D sdata 0x0BEEF0

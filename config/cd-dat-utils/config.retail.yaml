@@ -1,0 +1,42 @@
+bigfile:
+  src_path: retail/BIGFILE.DAT
+  unpacked_path: retail/bigfile
+  structure_path: config/cd-dat-utils/structure.retail.yaml
+  file_map_path: config/cd-dat-utils/symbols.yaml
+overlays:
+  - name: aluka
+    src_path: retail/bigfile/kain2/object/aluka/aluka.drm
+    out_path: retail/aluka.bin
+  - name: alukabss
+    src_path: retail/bigfile/kain2/object/alukabss/alukabss.drm
+    out_path: retail/alukabss.bin
+  - name: cinemax
+    src_path: retail/bigfile/kain2/object/cinemax/cinemax.drm
+    out_path: retail/cinemax.bin
+  - name: hunter
+    src_path: retail/bigfile/kain2/object/hunter/hunter.drm
+    out_path: retail/hunter.bin
+  - name: kain
+    src_path: retail/bigfile/kain2/object/kain/kain.drm
+    out_path: retail/kain.bin
+  - name: mcardx
+    src_path: retail/bigfile/kain2/object/mcardx/mcardx.drm
+    out_path: retail/mcardx.bin
+  - name: roninbss
+    src_path: retail/bigfile/kain2/object/roninbss/roninbss.drm
+    out_path: retail/roninbss.bin
+  - name: skinbos
+    src_path: retail/bigfile/kain2/object/skinbos/skinbos.drm
+    out_path: retail/skinbos.bin
+  - name: skinner
+    src_path: retail/bigfile/kain2/object/skinner/skinner.drm
+    out_path: retail/skinner.bin
+  - name: walbosb
+    src_path: retail/bigfile/kain2/object/walbosb/walbosb.drm
+    out_path: retail/walbosb.bin
+  - name: walboss
+    src_path: retail/bigfile/kain2/object/walboss/walboss.drm
+    out_path: retail/walboss.bin
+  - name: wallcr
+    src_path: retail/bigfile/kain2/object/wallcr/wallcr.drm
+    out_path: retail/wallcr.bin

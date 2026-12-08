@@ -1,0 +1,2 @@
+/* D_8800577C - 'a' * 16 (the slot-name table indexed by the ASCII slot letter) */
+D_88005430 = 0x88005430;

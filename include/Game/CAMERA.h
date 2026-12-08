@@ -4,6 +4,7 @@
 #include "common.h"
 
 void CAMERA_SetLookFocusAndDistance(Camera *camera, VECTOR *focuspoint, int distance);
+void CAMERA_SetLookFocusAndBase(Instance *focusInstance, Position *focusPoint);
 void Decouple_AngleMoveToward(short *current_ptr, short destination, short step);
 void CriticalDampAngle(long dampMode, short *currentVal, short target, short *vel, short *accl, int smooth);
 short CAMERA_AngleDifference(short angle0, short angle1);

@@ -103,7 +103,10 @@ void DrainHealth(int amount)
 
 void BumpUpHealth()
 {
-    Raziel.HealthScale++;
+    if (++Raziel.HealthScale > 4)
+    {
+        Raziel.HealthScale = 4;
+    }
 
     Raziel.HitPoints = GetMaxHealth();
 }
@@ -333,6 +336,11 @@ void RAZIEL_DebugHealthSetScale(long healthScale)
 void RAZIEL_DebugManaSetMax(long manaScale)
 {
     Raziel.GlyphManaBalls = Raziel.GlyphManaMax = (short)(manaScale * 4);
+
+    if ((unsigned short)Raziel.GlyphManaMax > 52)
+    {
+        Raziel.GlyphManaMax = 52;
+    }
 }
 
 void RAZIEL_DebugHealthFillUp()
