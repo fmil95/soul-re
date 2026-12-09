@@ -44,25 +44,23 @@ void INSTANCE_ClearTfaces(Instance *instance)
 
 void INSTANCE_Deactivate(Instance *instance)
 {
-    Object *object;
-
-    object = instance->object;
+    Object *object = instance->object;
 
     if (!(gameTrackerX.streamFlags & 0x2000000))
     {
         instance->flags2 |= 0x1;
 
-        if ((instance->flags2 & 0x20000000))
+        if (instance->flags2 & 0x20000000)
         {
-            instance->flags |= 0x40000;
+            instance->flags  |=  0x40000;
         }
         else
         {
-            instance->flags &= ~0x40000;
-            instance->flags2 |= 0x20000000;
+            instance->flags  &= ~0x40000;
+            instance->flags2 |=  0x20000000;
         }
 
-        if ((object->animList != NULL) && (!(object->oflags2 & 0x40000000)))
+        if ((object->animList != NULL) && !(object->oflags2 & 0x40000000))
         {
             G2Anim_Free(&instance->anim);
         }
@@ -73,28 +71,23 @@ void INSTANCE_Deactivate(Instance *instance)
 
 void INSTANCE_Reactivate(Instance *instance)
 {
-    Object *object;
-
-    object = instance->object;
+    Object *object = instance->object;
 
     instance->flags2 &= ~0x1;
 
-    if ((instance->flags & 0x40000))
+    if (instance->flags & 0x40000)
     {
-        instance->flags &= ~0x40000;
-        instance->flags2 |= 0x20000000;
+        instance->flags  &= ~0x40000;
+        instance->flags2 |=  0x20000000;
     }
     else
     {
         instance->flags2 &= ~0x20000000;
     }
 
-    if (object->animList != NULL)
+    if ((object->animList != NULL) && !(object->oflags2 & 0x40000000))
     {
-        if (!(object->oflags2 & 0x40000000))
-        {
-            G2Anim_Restore(&instance->anim);
-        }
+        G2Anim_Restore(&instance->anim);
     }
 }
 
@@ -439,56 +432,42 @@ void INSTANCE_ReallyRemoveInstance(InstanceList *list, Instance *instance, long 
 
 void INSTANCE_CleanUpInstanceList(InstanceList *list, long reset)
 {
-    Instance *instance;
-    Instance *next;
+    Instance *instance, *next;
 
-    instance = list->first;
-
-    while (instance != NULL)
+    for (instance = list->first; instance != NULL; instance = next)
     {
         next = instance->next;
 
         if (!(instance->flags & 0x400))
         {
-            if ((instance->flags & 0x20))
+            if (instance->flags & 0x20)
             {
                 instance->flags |= 0x20;
             }
         }
-        else if ((instance->flags & 0x20))
+        else if (instance->flags & 0x20)
         {
             instance->flags &= ~0x20;
         }
-
-        instance = next;
     }
 
-    instance = list->first;
-
-    while (instance != NULL)
+    for (instance = list->first; instance != NULL; instance = next)
     {
         next = instance->next;
 
-        if ((instance->flags & 0x20))
+        if (instance->flags & 0x20)
         {
             INSTANCE_ReallyRemoveInstance(list, instance, reset);
         }
-
-        instance = next;
     }
 }
 
 long INSTANCE_Introduced(Intro *intro, short streamUnitID)
 {
-    Instance *instance;
-    Instance *next;
-    long ret;
+    Instance *instance, *next;
+    long ret = 0;
 
-    instance = gameTrackerX.instanceList->first;
-
-    ret = 0;
-
-    while (instance != NULL)
+    for (instance = gameTrackerX.instanceList->first; instance != NULL; instance = next)
     {
         next = instance->next;
 
@@ -499,8 +478,6 @@ long INSTANCE_Introduced(Intro *intro, short streamUnitID)
             intro->flags |= 0x8;
             break;
         }
-
-        instance = next;
     }
 
     if (ret == 0)
@@ -1578,15 +1555,10 @@ int INSTANCE_InPlane(Instance *instance, int plane)
 
 long INSTANCE_FindWithID(long uniqueID)
 {
-    Instance *instance;
-    Instance *next;
-    long ret;
+    Instance *instance, *next;
+    long ret = 0;
 
-    instance = gameTrackerX.instanceList->first;
-
-    ret = 0;
-
-    while (instance != NULL)
+    for (instance = gameTrackerX.instanceList->first; instance != NULL; instance = next)
     {
         next = instance->next;
 
@@ -1595,8 +1567,6 @@ long INSTANCE_FindWithID(long uniqueID)
             ret = 1;
             break;
         }
-
-        instance = next;
     }
 
     return ret;
@@ -2224,20 +2194,14 @@ void INSTANCE_UpdateFamilyStreamUnitID(Instance *instance)
 
 void INSTANCE_ReallyRemoveAllChildren(Instance *instance)
 {
-    Instance *child;
-    Instance *sibling;
+    Instance *child, *sibling;
 
-    child = instance->LinkChild;
-
-    while (child != NULL)
+    for (child = instance->LinkChild; child != NULL; child = sibling)
     {
         sibling = child->LinkSibling;
 
         INSTANCE_ReallyRemoveAllChildren(child);
-
         INSTANCE_ReallyRemoveInstance(gameTrackerX.instanceList, child, 0);
-
-        child = sibling;
     }
 }
 
@@ -2245,16 +2209,12 @@ Instance *INSTANCE_GetChildLinkedToSegment(Instance *instance, int segment)
 {
     Instance *child;
 
-    child = instance->LinkChild;
-
-    while (child != NULL)
+    for (child = instance->LinkChild; child != NULL; child = child->LinkSibling)
     {
         if (child->ParentLinkNode == segment)
         {
             break;
         }
-
-        child = child->LinkSibling;
     }
 
     return child;

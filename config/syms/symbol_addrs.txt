@@ -1864,7 +1864,7 @@ LOAD_ChangeDirectory                                  = 0x80060944; // type:func
 LOAD_AbortDirectoryChange                             = 0x800609A4; // type:func
 LOAD_AbortFileLoad                                    = 0x80060A2C; // type:func
 
-// FUNCTIONS OF Game/SCRIPT2.C
+// FUNCTIONS OF Game/SCRIPT2-JLY14.C
 LitShaftInit                                          = 0x80060AFC; // type:func
 
 // FUNCTIONS OF Game/EVENT.C

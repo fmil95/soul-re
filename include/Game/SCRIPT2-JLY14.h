@@ -1,5 +1,5 @@
-#ifndef _SCRIPT2_H_
-#define _SCRIPT2_H_
+#ifndef _SCRIPT2_JLY14_H_
+#define _SCRIPT2_JLY14_H_
 
 #include "common.h"
 

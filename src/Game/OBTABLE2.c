@@ -5,7 +5,7 @@
 #include "Game/PHYSOBS.h"
 #include "Game/MONSTER/MONAPI.h"
 #include "Game/FX.h"
-#include "Game/SCRIPT2.h"
+#include "Game/SCRIPT2-JLY14.h"
 
 // this file isn't defined in the SYM file but rather, the remaster's PDB.
 

@@ -1,4 +1,4 @@
-#include "Game/SCRIPT2.h"
+#include "Game/SCRIPT2-JLY14.h"
 #include "Game/GAMELOOP.h"
 
 void LitShaftInit(Instance *instance, GameTracker *gameTracker)

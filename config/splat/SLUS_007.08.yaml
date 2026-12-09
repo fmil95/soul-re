@@ -129,7 +129,7 @@ segments:
       - [0x0487B4, _c, Game/PSX/AADVOICE]
       - [0x049200, _c, Game/STREAM-JLY14]
       - [0x050780, _c, Game/STRMLOAD-JLY14]
-      - [0x0512FC, _c, Game/SCRIPT2]
+      - [0x0512FC, _c, Game/SCRIPT2-JLY14]
       - [0x05138C, _c, Game/EVENT-JLY14]
       - [0x0594A4, _c, Game/PHYSOBS-JLY14]
       - [0x061408, _c, Game/RAZCNTRL]
