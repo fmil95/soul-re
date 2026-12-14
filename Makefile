@@ -3,7 +3,7 @@
 BASEEXE          := SLUS_007.08
 OVERLAYS         := cinemax mcardx hunter skinner wallcr aluka skinbos kain walboss walbosb alukabss roninbss
 TARGET           := KAIN2
-# JLY14: July 14 prototype (default, has debug symbols), RETAIL: July 27 retail release
+# RETAIL: July 27 retail release (default), JLY14: July 14 prototype (has debug symbols)
 VERSION          ?= RETAIL
 COMPARE          ?= 1
 NON_MATCHING     ?= 0
@@ -29,8 +29,6 @@ ASM_ROOT         := retail/asm
 LD_SCRIPT_NAME   := $(TARGET).retail.ld
 UNDEFINED_SYMS   := $(CONFIG_DIR)/retail/undefined_syms.txt
 EXE_PAD_TO       := 0x0C0800
-# retail overlays (retail/<ov>.bin, extracted with `make setup-retail-overlays`) that match from the shared sources;
-# only the ones that have been extracted are checked
 RETAIL_OVERLAYS  ?= cinemax hunter skinner wallcr aluka skinbos kain walboss walbosb alukabss roninbss mcardx
 OVERLAYS         := $(foreach ov,$(RETAIL_OVERLAYS),$(if $(wildcard retail/$(ov).bin),$(ov)))
 OV_BASE_DIR      := retail
@@ -48,9 +46,16 @@ else
 $(error Unknown VERSION `$(VERSION)' (expected JLY14 or RETAIL))
 endif
 
-# Fail early if baserom does not exist
+# Fail early if baserom does not exist 
+ifeq ($(filter-out setup-proto proto,$(MAKECMDGOALS)),)
+ifneq ($(MAKECMDGOALS),)
+BASEROM_CHECK := 0
+endif
+endif
+ifneq ($(BASEROM_CHECK),0)
 ifeq ($(wildcard $(BASEEXE_PATH)),)
 $(error Baserom `$(BASEEXE_PATH)' not found.)
+endif
 endif
 
 # NON_MATCHING=1 implies COMPARE=0
@@ -156,13 +161,11 @@ OBJECTS := $(OBJECTS:BUILD_PATH/%=$(BUILD_DIR)/%)
 ifeq ($(SKIP_ASM),1)
 OBJECTS += $(ASM_OBJS)
 endif
-# every dependency file in the build dir (objects outside the linker script, e.g. retail checks, also need header tracking)
+
 DEPENDS := $(shell find $(BUILD_DIR) -name "*.o.d" 2>/dev/null)
 
 OVERLAY_BINS := $(patsubst %,$(BUILD_DIR)/%.bin,$(OVERLAYS))
 
-# <file>-JLY14.c is the prototype version of <file>.c: the prototype build takes it instead of
-# <file>.c, the retail build leaves it out
 ifeq ($(VERSION),RETAIL)
 overlay_srcs = $(filter-out %-JLY14.c,$(wildcard src/Overlays/$(1)/*.c))
 else
@@ -235,7 +238,6 @@ $(BUILD_DIR)/src/Overlays/alukabss/alukabss.c.o: CFLAGS += -G0
 $(BUILD_DIR)/src/Overlays/roninbss/roninbss.c.o: CFLAGS += -G0
 
 $(BUILD_DIR)/src/Game/DEBUG-JLY14.c.o: COMM_SBSS := debugSoundMenu:0x18 debugOrgFogNear debugOrgFogRed debugOrgFogGrn debugOrgFogBlu debugOrgFogFar statsMenu debugRazielFlags1 debugRazielFlags2 debugRazielFlags3
-# Retail DEBUG.c drops the fog/stats globals and its debugSoundMenu slot is 0x14 bytes.
 $(BUILD_DIR)/src/Game/DEBUG.c.o: COMM_SBSS := debugSoundMenu:0x14 debugRazielFlags1 debugRazielFlags2 debugRazielFlags3
 $(BUILD_DIR)/src/Game/CAMERA.c.o $(BUILD_DIR)/src/Game/CAMERA-JLY14.c.o: COMM_SBSS := theCamera campoint_hw campoint_hh CameraCenterDelay
 $(BUILD_DIR)/src/Game/DRAW.c.o: COMM_SBSS := draw_stack modelDQP shadow_vertices
@@ -271,15 +273,27 @@ clean:
 	$(V)rm -rf $(BUILD_DIR)
 	$(V)rm -rf $(EXPECTED_DIR)
 
+ifeq ($(VERSION),RETAIL)
 distclean: clean
-	$(V)rm -rf $(LD_DIR)
+	$(V)rm -rf retail/asm $(BUILD_DIR)/splat
+	$(V)rm -f $(LD_DIR)/*.retail.ld
+else
+distclean: clean
 	$(V)rm -rf asm
 	$(V)rm -rf $(BIGFILE_DIR)
 	$(V)rm -rf *_auto.txt
+	$(V)find $(LD_DIR) -name '*.ld' ! -name '*.retail.ld' -delete 2>/dev/null || true
+endif
 
 setup: distclean split
 
-setupexe: distclean splitexe
+setup-proto:
+	$(V)$(MAKE) VERSION=JLY14 setup
+
+proto:
+	$(V)$(MAKE) VERSION=JLY14 all
+
+setupexe: distclean split-exe
 
 unpack:
 	$(V)cd-dat-utils unpack $(CONFIG_DIR)/cd-dat-utils/config.yaml
@@ -293,26 +307,28 @@ split-overlays:
 split-exe:
 	$(V)splat split ${CONFIG_DIR}/splat/${BASEEXE}.yaml
 
-# Regenerate the retail splat config from the prototype one and split the retail EXE.
-# config/retail/c_units.txt lists the C units that are compiled for retail.
-retail-config:
-	$(V)$(PYTHON) tools/retail/map_retail.py
-	$(V)$(PYTHON) tools/retail/gen_yaml.py --c-files @$(CONFIG_DIR)/retail/c_units.txt
+split-retail:
 	$(V)rm -rf retail/asm $(LD_DIR)/$(TARGET).retail.ld
 	$(V)splat split ${CONFIG_DIR}/splat/${BASEEXE}.retail.yaml
 	$(V)$(PYTHON) tools/retail/jtbl_syms.py
 	$(V)$(foreach ov,$(OVERLAYS),splat split $(CONFIG_DIR)/splat/$(ov).retail.yaml;)
 
-# Extract the retail overlays from retail/BIGFILE.DAT (same procedure as `setup-overlays`).
+retail-config:
+	$(V)$(PYTHON) tools/retail/map_retail.py
+	$(V)$(PYTHON) tools/retail/gen_yaml.py --c-files @$(CONFIG_DIR)/retail/c_units.txt
+	$(V)$(MAKE) split-retail
+
 unpack-retail:
 	$(V)cd-dat-utils unpack $(CONFIG_DIR)/cd-dat-utils/config.retail.yaml
 
 setup-retail-overlays: unpack-retail
 	$(V)cd-dat-utils undrm $(CONFIG_DIR)/cd-dat-utils/config.retail.yaml
 
-split-retail: retail-config
-
+ifeq ($(VERSION),RETAIL)
+split: split-retail
+else
 split: split-exe split-overlays
+endif
 
 reset: clean
 	$(V)rm -rf $(EXPECTED_DIR)
@@ -331,7 +347,7 @@ progress:
 
 expected: all
 	@mkdir -p $(EXPECTED_DIR)
-	$(V)mv $(BUILD_DIR)/asm $(EXPECTED_DIR)/asm
+	$(V)mv $(BUILD_DIR)/$(ASM_ROOT) $(EXPECTED_DIR)/asm
 	$(V)mv $(BUILD_DIR)/src $(EXPECTED_DIR)/src
 	$(V)find $(EXPECTED_DIR)/src -name '*.s.o' -delete
 
@@ -413,7 +429,7 @@ endif
 .SECONDARY:
 
 ### Make Settings ###
-.PHONY: all clean distclean overlays setup split retail-config split-retail unpack-retail setup-retail-overlays
+.PHONY: all clean distclean overlays setup setup-proto proto split split-exe split-overlays retail-config split-retail unpack-retail setup-retail-overlays expected report objdiff-config
 
 # Remove built-in implicit rules to improve performance
 MAKEFLAGS += --no-builtin-rules

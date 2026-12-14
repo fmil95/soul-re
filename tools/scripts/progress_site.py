@@ -138,10 +138,16 @@ def write_site(args):
         except (OSError, ValueError):
             print("warning: could not read previous history, starting a new one", file=sys.stderr)
             history = []
+    # entries from another game version (older entries carry none: they tracked the July 14 prototype)
+    kept = [e for e in history if e.get("version", "JLY14") == args.version]
+    if len(kept) != len(history):
+        print(f"note: dropped {len(history) - len(kept)} history entries of other versions", file=sys.stderr)
+    history = kept
 
     entry = {
         "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "commit": args.commit or "",
+        "version": args.version,
         "categories": {c["id"]: {k: round(c[k], 4) for k in ("code_percent", "functions_percent", "data_percent")} for c in cats},
     }
     if not history or history[-1].get("commit") != entry["commit"] or not entry["commit"]:
@@ -177,6 +183,7 @@ table{{border-collapse:collapse;width:100%}} td,th{{padding:6px 8px;border-botto
 .muted{{color:var(--muted)}} .wrap{{overflow-x:auto}}
 </style></head><body>
 <h1>Soul Reaverse Progress</h1>
+<p>Tracking: <b>{html.escape(VERSION_NAMES.get(args.version, args.version))}</b></p>
 <p class=muted>Last updated {entry['date']} &middot; commit {commit_link} &middot; <a href="progress.json">progress.json</a> &middot; <a href="history.json">history.json</a></p>
 <h2>Matched code (whole project)</h2>
 {chart_svg(history, "code_percent")}
@@ -187,6 +194,12 @@ table{{border-collapse:collapse;width:100%}} td,th{{padding:6px 8px;border-botto
 """
     with open(os.path.join(args.outdir, "index.html"), "w") as f:
         f.write(page)
+
+
+VERSION_NAMES = {
+    "RETAIL": "NTSC-U retail release (SLUS-00708, July 1999)",
+    "JLY14": "July 14, 1999 prototype",
+}
 
 
 def write_summary(args):
@@ -218,6 +231,7 @@ def main():
     s.add_argument("--history")
     s.add_argument("--commit")
     s.add_argument("--repo")
+    s.add_argument("--version", default="RETAIL", help="game version the report tracks (RETAIL or JLY14)")
     m = sub.add_parser("summary")
     m.add_argument("report")
     m.add_argument("--base")

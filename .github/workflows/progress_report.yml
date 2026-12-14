@@ -36,7 +36,7 @@ jobs:
           lfs: true
 
       - name: Copy Binaries
-        run: cp -r /game/* ./game
+        run: mkdir -p retail && cp -r /retail/. ./retail
 
       - name: Setup
         run: make setup
@@ -57,17 +57,17 @@ jobs:
           EOF
 
       - name: Write Job Summary
-        run: python3 tools/scripts/progress_site.py summary build/progress.json --base published_progress.json >> "$GITHUB_STEP_SUMMARY"
+        run: python3 tools/scripts/progress_site.py summary build_retail/progress.json --base published_progress.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish Progress Report
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.game_id }}_report
-          path: ./build/progress.json
+          path: ./build_retail/progress.json
 
       - name: Build Progress Site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: python3 tools/scripts/progress_site.py site build/progress.json site --history published_history.json --commit "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+        run: python3 tools/scripts/progress_site.py site build_retail/progress.json site --history published_history.json --commit "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --version RETAIL
 
       - name: Upload Progress Site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

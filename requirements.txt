@@ -7,5 +7,6 @@ levenshtein
 cxxfilt
 GitPython
 colour
-splat64[mips]>=0.36.3,<1.0.0
+splat64[mips]==0.36.3
+spimdisasm==1.39.0
 git+https://github.com/StableCrimson/cd-dat-utils@soul-re

@@ -19,7 +19,7 @@ jobs:
           lfs: true
 
       - name: Copy Binaries
-        run: cp -r /game/* ./game
+        run: mkdir -p retail && cp -r /retail/. ./retail
 
       - name: Setup
         run: make setup
