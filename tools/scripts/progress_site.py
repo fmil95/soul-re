@@ -197,7 +197,7 @@ table{{border-collapse:collapse;width:100%}} td,th{{padding:6px 8px;border-botto
 
 
 VERSION_NAMES = {
-    "RETAIL": "NTSC-U retail release (SLUS-00708, July 1999)",
+    "RETAIL": "July 27, 1999 NTSC-U release",
     "JLY14": "July 14, 1999 prototype",
 }
 
