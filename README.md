@@ -1,6 +1,6 @@
 # Soul Reaverse
 
-![image](https://i.imgur.com/RTQyAu8.png)
+![image](https://i.imgur.com/sDWMYc2.png)
 
 ## Description
 
