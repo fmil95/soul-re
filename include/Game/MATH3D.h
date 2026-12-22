@@ -119,6 +119,8 @@
 	:                                     \
 	: "r"(r0), "r"(r1), "r"(r2))
 
+short identityMatrix[3][3]; 
+
 long MATH3D_LengthXY(long x, long y);
 long MATH3D_FastSqrt0(long square);
 long MATH3D_LengthXYZ(long x, long y, long z);

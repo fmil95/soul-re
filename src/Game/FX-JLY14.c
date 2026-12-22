@@ -472,7 +472,6 @@ long _FX_DoLighting(MFace *mface)
     return color;
 }
 
-short identityMatrix[3][3]; // TODO: this matrix should be externed via MATH3D 
 void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *vel, SVECTOR *accl, FXSplinter *splintDef, FXTracker *fxTracker, void (*fxSetup)(), void (*fxProcess)(), short shardFlags)
 {
     long j;

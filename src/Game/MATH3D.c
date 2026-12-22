@@ -2,8 +2,7 @@
 #include "Game/G2/QUATG2.h"
 #include "Game/HASM.h"
 
-// TODO: according to the debugging symbols the actual definition is "short identityMatrix[3][3]", but it has been temporarily redefined as a char array for an easier match
-char identityMatrix[20] = {0, 16, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0}; /* unused */
+short identityMatrix[3][3] = { {4096, 0, 0}, {0, 4096, 0}, {0, 0, 4096} };
 
 void MATH3D_Sort3VectorCoords(long *a, long *b, long *c)
 {
