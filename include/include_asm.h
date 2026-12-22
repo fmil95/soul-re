@@ -70,6 +70,7 @@ __asm__(".include \"include/macro.inc\"\n");
     )
 #define INCLUDE_RODATA(FOLDER, NAME)
 #define FORCE_RODATA_ALIGNMENT
+__asm__(".include \"include/macro.inc\"\n");
 #else
 #define INCLUDE_ASM(FOLDER, NAME)
 #define INCLUDE_RODATA(FOLDER, NAME)

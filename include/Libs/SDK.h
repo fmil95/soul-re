@@ -145,6 +145,7 @@ typedef struct
     
 #define setPolyGT3(p)	setlen(p, 9),  setcode(p, 0x34)
 #define setPolyF4(p) setlen(p, 5), setcode(p, 0x28)
+#define setPolyFT4(p) setlen(p, 9), setcode(p, 0x2c)
 #define setPolyG4(p) setlen(p, 8), setcode(p, 0x38)
 #endif
 
