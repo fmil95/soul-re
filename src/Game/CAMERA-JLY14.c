@@ -4460,7 +4460,7 @@ void CAMERA_FollowPlayerTilt(Camera *camera, Instance *focusInstance)
     {
         SVector offset; 
         Normal normal; 
-        int z; // not from decls.h
+        int absVal; // not from decls.h
 
         CAMERA_CalcFocusOffsetForSwim(&offset, camera);
 
@@ -4468,15 +4468,25 @@ void CAMERA_FollowPlayerTilt(Camera *camera, Instance *focusInstance)
         normal.y = offset.y;
         normal.z = offset.z;
 
-        z = normal.z;
+        absVal = normal.z; 
 
-        if (z < 0) 
+        if (absVal < 0)
         {
-            z = 0;
+            absVal = -absVal;
         }
 
         camera->targetTilt = CAMERA_CalcTilt(&normal, camera->targetFocusRotation.z) + 1024;
-        camera->targetTilt = *(volatile short *)&camera->targetTilt - 128; // TODO: the volatile keyword wasn't likely used here 
+
+        if (camera->targetTilt < 0)
+        {
+            absVal = -camera->targetTilt;
+        }
+        else
+        {
+            absVal =  camera->targetTilt;
+        }
+
+        camera->targetTilt -= 128;
 
         speed = ((AngleDiff(camera->targetTilt, camera->tilt) >= 0) ? AngleDiff(camera->targetTilt, camera->tilt) : -AngleDiff(camera->targetTilt, camera->tilt)) / 16;
 
