@@ -165,7 +165,7 @@ def write_site(args):
             f"<td><div class=bar><span style=\"width:{c['code_percent']:.2f}%\"></span></div>{c['code_percent']:.2f}%</td>"
             f"<td>{c['matched_functions']} / {c['total_functions']} ({c['functions_percent']:.2f}%)</td>"
             f"<td>{c['matched_code']:,} / {c['total_code']:,}</td>"
-            f"<td><img alt=code src=\"badges/{c['id']}_code.svg\"> <img alt=functions src=\"badges/{c['id']}_functions.svg\"></td></tr>")
+            f"<td><img alt=code src=\"badges/{c['id']}_code.svg?v={c['code_percent']:.2f}\"> <img alt=functions src=\"badges/{c['id']}_functions.svg?v={c['functions_percent']:.2f}\"></td></tr>")
 
     repo = html.escape(args.repo or "")
     commit = html.escape(args.commit or "")
