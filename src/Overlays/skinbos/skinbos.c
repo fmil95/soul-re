@@ -700,16 +700,12 @@ void SKINBOS_DamageEffect(Instance *instance, evFXHitData *data)
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/skinbos/skinbos", SKINBOS_Message);
-#else
 void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long data) 
 {
 
     Position* tempPos; // not from debug symbols
     int time; // not from debug symbols
     StreamUnit *su; // not from debug symbols
-    int id; // not from debug symbols
     TVertex* tvertex; // not from debug symbols
     MonsterVars *mv; // not from debug symbols
     MonsterAttributes *ma; // not from debug symbols
@@ -796,8 +792,8 @@ void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long da
     case 0x1000008:                                 
         if (strcmpi(((evMonsterHitObjectData *)data)->instance->object->name, (char *)D_88000060) == 0) {
             SVector point;
-            Position point1;
             Position point2;
+            Position point1;
 
             su = STREAM_GetStreamUnitWithID(instance->currentStreamUnitID);
             tempPos = &point2;
@@ -814,13 +810,12 @@ void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long da
                 point1Dist = MATH3D_LengthXY(instance->position.x - point1.x, instance->position.y - point1.y);
                 
                 if (point2Dist < point1Dist) {
-                    id = attrs->gate_one_forward_marker;
+                    PLANAPI_FindNodePositionInUnit(su, (Position *)&point, attrs->gate_one_forward_marker,  5);
                 } else {
-                    id = attrs->gate_zero_forward_marker;
                     tempPos = &point1;
+                    PLANAPI_FindNodePositionInUnit(su, (Position *)&point, attrs->gate_zero_forward_marker, 5);
                 }
 
-                PLANAPI_FindNodePositionInUnit(su, (Position *)&point, id, 5);
                 SUB_SVEC(Position, (Position *)&point, Position, (Position *)&point, Position, tempPos);
                 MATH3D_Normalize((Normal *)&point);
             }
@@ -840,7 +835,6 @@ void SKINBOS_Message(Instance *instance, unsigned long message, unsigned long da
         MonsterMessage(instance, message, data);
     }
 }
-#endif
 
 uintptr_t SKINBOS_Query(Instance *instance, unsigned long query)
 {

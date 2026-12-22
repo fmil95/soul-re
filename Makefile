@@ -93,6 +93,7 @@ LD_MAP       := $(BUILD_DIR)/$(TARGET).map
 PYTHON         := python3
 SPLAT          := splat split $(EXE_YAML)
 DIFF           := diff
+MARK_STALE     := touch -t 200001010000
 MASPSX         := $(PYTHON) tools/maspsx/maspsx.py --use-comm-section --max-comm-alignment 4 --aspsx-version=2.81 -G4096
 COMM_TO_SBSS   := $(PYTHON) tools/scripts/comm_to_sbss.py
 CROSS          := mips-linux-gnu-
@@ -360,8 +361,13 @@ $(BUILD_DIR)/%.c.o: %.c
 ifeq ($(CHECK),1)
 	@$(CC_HOST) $(CFLAGS_CHECK) $(CHECK_WARNINGS) $(CPPFLAGS) $(PSYQ_INC_HOST) -UTARGET_PSX $<
 endif
-	$(V)$(CPP) $(CPPFLAGS) $(PSYQ_INC_PSX) -ffreestanding -MMD -MP -MT $@ -MF $@.d $< | $(CC) $(CFLAGS) | $(MASPSX) $(if $(findstring Overlays,$@),--expand-div -G0,) $(if $(COMM_SBSS),| $(COMM_TO_SBSS) $(COMM_SBSS),) | $(AS) $(ASFLAGS) -o $@
+	$(V)$(CPP) $(CPPFLAGS) $(PSYQ_INC_PSX) -ffreestanding -MMD -MP -MT $@ -MF $@.d $< -o $@.i
+	$(V)$(CC) $(CFLAGS) -o $@.cc1.s < $@.i
+	$(V)$(MASPSX) --force-stdin $(if $(findstring Overlays,$@),--expand-div -G0,) < $@.cc1.s > $@.s
+	$(if $(COMM_SBSS),$(V)$(COMM_TO_SBSS) $(COMM_SBSS) < $@.s > $@.sbss.s && mv $@.sbss.s $@.s,)
+	$(V)$(AS) $(ASFLAGS) -o $@ $@.s
 	$(if $(RODATA_ALIGN),$(V)$(OBJCOPY) --set-section-alignment .rodata=$(RODATA_ALIGN) $@,)
+	@rm -f $@.i $@.cc1.s $@.s
 
 # Compile .s files
 $(BUILD_DIR)/%.s.o: %.s
@@ -402,7 +408,7 @@ $(EXE): $(BUILD_DIR)/$(TARGET).elf
 	$(V)$(OBJCOPY) $< $@ -O binary
 	$(V)$(OBJCOPY) -O binary --gap-fill 0x00 --pad-to $(EXE_PAD_TO) $< $@
 ifeq ($(COMPARE),1)
-	@$(DIFF) $(BASEEXE_PATH) $(EXE) && printf "EXE: OK\n" || (echo 'The build succeeded, but did not match the base EXE. This is expected if you are making changes to the game. To skip this check, use "make COMPARE=0".' && false)
+	@$(DIFF) $(BASEEXE_PATH) $(EXE) && printf "EXE: OK\n" || (echo 'The build succeeded, but did not match the base EXE. This is expected if you are making changes to the game. To skip this check, use "make COMPARE=0".' && $(MARK_STALE) $@ && false)
 endif
 endif
 
@@ -423,10 +429,15 @@ $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf
 	@$(PRINT)$(GREEN)Creating BIN: $(ENDGREEN)$(BLUE)$@$(ENDBLUE)$(ENDLINE)
 	$(V)$(OBJCOPY) -O binary $< $@
 ifeq ($(COMPARE),1)
-	@$(DIFF) $(OV_BASE_DIR)/$*.bin $@ && printf "$*.bin: OK\n" || (echo 'Match failed for $*.bin' && false)
+	@$(DIFF) $(OV_BASE_DIR)/$*.bin $@ && printf "$*.bin: OK\n" || (echo 'Match failed for $*.bin' && $(MARK_STALE) $@ && false)
 endif
 
 .SECONDARY:
+
+# Don't leave broken files behind when a command fails, or make would consider them up to date.
+# The final binaries are kept, see MARK_STALE.
+.DELETE_ON_ERROR:
+.PRECIOUS: $(EXE) $(BUILD_DIR)/%.bin
 
 ### Make Settings ###
 .PHONY: all clean distclean overlays setup setup-proto proto split split-exe split-overlays retail-config split-retail unpack-retail setup-retail-overlays expected report objdiff-config

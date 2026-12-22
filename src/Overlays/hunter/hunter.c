@@ -79,9 +79,6 @@ void HUNTER_InitFlamethrow(Instance *instance)
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/hunter/hunter", HUNTER_Flamethrow);
-#else
 int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment) 
 {
     Position mypos;              
@@ -89,14 +86,12 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
     int flameAngle; // not from debug symbols
     int temp_v1; // not from debug symbols
     int idx; // not from debug symbols
-    int temp_ret; // not from debug symbols
     int invAngle; // not from debug symbols
     int angle; // not from debug symbols
     int temp_v1_2; // not from debug symbols
     int rem_time; // not from debug symbols
     int flameDist; // not from debug symbols
     int var_s1; // not from debug symbols
-    int var_s2; // not from debug symbols
     int var_v1_2; // not from debug symbols
     int flameSize; // not from debug symbols
     MonsterVars *mv = (MonsterVars*)instance->extraData; // not from debug symbols
@@ -109,8 +104,8 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
     Position zero = { 0 };
     MATRIX *mat; // not from debug symbols
     int temp; // not from debug symbols
-    int temp2; // not from debug symbols
-    int temp3; // not from debug symbols
+
+    (void)pad;
 
     weaponInst = INSTANCE_GetChildLinkedToSegment(instance, ma->leftWeaponSegment);
     
@@ -124,21 +119,19 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
         
         invAngle = MATH3D_AngleFromPosToPos(&zero, &mypos);
 
-        mat = weaponInst->matrix;
+        mat = &weaponInst->matrix[segment];
         
-        mypos.x = mat[segment].t[0];
-        mypos.y = mat[segment].t[1];
-        mypos.z = mat[segment].t[2];
+        mypos.x = mat->t[0];
+        mypos.y = mat->t[1];
+        mypos.z = mat->t[2];
 
-        temp2 = 4096;
-        
-        temp3 = 4096 - invAngle;
+        angle = 4096 - invAngle;
        
-        for (rem_time = vars->rem_time + gameTrackerX.timeMult; rem_time >= temp2; rem_time -= 4096) 
+        for (rem_time = vars->rem_time + gameTrackerX.timeMult; rem_time >= 4096; rem_time -= 4096) 
         {
             if (newPoint != 0) 
             {
-                vars->angles[vars->endIdx] = temp3;
+                vars->angles[vars->endIdx] = angle;
             } 
             else 
             {
@@ -163,11 +156,11 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
         {
             if (enemy != NULL) 
             {
-                enemyInst = enemy->instance;
-                    
-                if (enemyInst->matrix != NULL)
+                if (enemy->instance->matrix != NULL)
                 {
-                    sp20.x = instance->position.x;
+                    enemyInst = enemy->instance;
+
+                    sp20.x = enemyInst->position.x;
                     sp20.y = enemy->instance->position.y;
                     sp20.z = mypos.z;
                     
@@ -175,13 +168,13 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
 
                     if (abs(mypos.z - enemyInst->matrix[1].t[2]) < 200) 
                     {
-                        temp_ret = MATH3D_LengthXY(mypos.x - sp20.x, mypos.y - sp20.y);
+                        var_s1 = MATH3D_LengthXY(mypos.x - sp20.x, mypos.y - sp20.y);
                         
-                        if (temp_ret < 1200) 
+                        if (var_s1 < 1200) 
                         {
-
-                            temp = ((temp_ret / 75) + 1);
-                            temp_v1 = vars->angles[(vars->endIdx - temp) & 0xF];
+                            temp = (var_s1 / 75) + 1;
+                            temp = (vars->endIdx - temp) & 0xF;
+                            temp_v1 = vars->angles[temp];
     
                             if (temp_v1 != -1) 
                             {
@@ -219,7 +212,6 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
             var_s1 = 0;
             flameDist = 0;
             idx = vars->endIdx;
-            var_s2 = 75;
             
             do 
             {
@@ -235,7 +227,7 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
                         var_v1_2 = 18;
                     }
                     
-                    while (flameDist < var_s2) 
+                    while (flameDist < (var_s1 + 75)) 
                     {
                         flameSize = flameDist / 6;
                         if (flameSize < 37) 
@@ -247,7 +239,6 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
                         flameDist += var_v1_2 / 2;
                     }
                 }
-                var_s2 += 75;
                 var_s1 += 75;
             } while (idx != vars->startIdx);
             return 0;
@@ -256,7 +247,6 @@ int HUNTER_Flamethrow(Instance* instance, int damage, int newPoint, int segment)
     
     return 1;
 }
-#endif
 
 void HUNTER_Init(Instance *instance)
 {

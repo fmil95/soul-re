@@ -261,13 +261,6 @@ int WALLCR_AngleFromPosToPos(Position *from, Position *to, Rotation *rot)
     return (ratan2(lto.z, -lto.x) + 3072) & 0xFFF;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/nonmatchings/Overlays/wallcr/wallcr-JLY14", D_88000020);
-
-INCLUDE_RODATA("asm/nonmatchings/Overlays/wallcr/wallcr-JLY14", D_88000038);
-
-INCLUDE_ASM("asm/nonmatchings/Overlays/wallcr/wallcr-JLY14", WALLCR_FollowWall);
-#else
 int WALLCR_FollowWall(Instance *instance)
 {
     WallcrVars *vars = (WallcrVars *)((MonsterVars *)instance->extraData)->extraVars; // not from debug symbols
@@ -292,6 +285,7 @@ int WALLCR_FollowWall(Instance *instance)
     int flex; // not from debug symbols
     int upsideDown; // not from debug symbols
     int roll; // not from debug symbols
+    Normal *norm; // not from debug symbols
 
     flex = 0;
 
@@ -402,7 +396,9 @@ int WALLCR_FollowWall(Instance *instance)
 
         MATH3D_Normalize(&tempn);
 
-        flex = MATH3D_AngleBetweenVectors((SVector *)&tempn, (SVector *)&hitNorm[(dist[0] < dist[1]) ? 1 : 0]);
+        norm = (dist[0] < dist[1]) ? &hitNorm[1] : &hitNorm[0];
+
+        flex = MATH3D_AngleBetweenVectors((SVector *)&tempn, (SVector *)norm);
         break;
     }
 
@@ -444,8 +440,8 @@ int WALLCR_FollowWall(Instance *instance)
         WALLCR_SetFlex(instance, flex);
 
         instance->oldTFace = instance->tface;
-        instance->tfaceLevel = level;
         instance->tface = res[0];
+        instance->tfaceLevel = level;
 
         COPY_SVEC(Rotation, &instance->rotation, Rotation, &rot);
 
@@ -456,7 +452,6 @@ int WALLCR_FollowWall(Instance *instance)
 
     return 0;
 }
-#endif
 
 int WALLCR_MoveForward(Instance *instance, Position *pos)
 {

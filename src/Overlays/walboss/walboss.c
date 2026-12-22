@@ -157,9 +157,6 @@ void WALBOSS_TurnToPosition(Instance *instance, Position *target)
     WALBOSS_InterpSegmentYaw(instance, (MATH3D_AngleFromPosToPos(&instance->position, target) - instance->rotation.z) & 0xFFF);
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/walboss/walboss", WALBOSS_ChooseAttack);
-#else
 int WALBOSS_ChooseAttack(Instance *instance, MonsterIR *enemy)
 {
     int shortestDist; // not from debug symbols
@@ -175,12 +172,13 @@ int WALBOSS_ChooseAttack(Instance *instance, MonsterIR *enemy)
     WalbossVars *vars; // not from debug symbols
     WalbossAttributes *attrs; // not from debug symbols
     MonsterCombatAttributes *combat; // not from debug symbols
+    MonsterAttackAttributes *attack; // not from debug symbols
 
     shortestDist = 99999;
 
     mv = (MonsterVars *)instance->extraData;
-    ma = (MonsterAttributes *)instance->data;
     vars = (WalbossVars *)mv->extraVars;
+    ma = (MonsterAttributes *)instance->data;
     attrs = (WalbossAttributes *)ma->tunData;
     combat = mv->subAttr->combatAttributes;
 
@@ -220,9 +218,17 @@ int WALBOSS_ChooseAttack(Instance *instance, MonsterIR *enemy)
         {
             if (mv->hitPoints >= attrs->attackDeltas[i].validAtHitPoint)
             {
-                attackDist = ((ma->attackAttributesList[(signed char)*attackListPtr].attackRange * mv->subAttr->scale) / 4096) - distance;
+                attack = &ma->attackAttributesList[(signed char)*attackListPtr];
 
-                if ((abs(attackDist) < abs(shortestDist)) || ((abs(attackDist) == abs(shortestDist)) && (rand() & 1)))
+                attackDist = ((attack->attackRange * mv->subAttr->scale) / 4096) - distance;
+
+                if (abs(attackDist) < abs(shortestDist))
+                {
+                    attackIndex = i;
+
+                    shortestDist = attackDist;
+                }
+                else if ((abs(attackDist) == abs(shortestDist)) && (rand() & 1))
                 {
                     attackIndex = i;
 
@@ -236,7 +242,6 @@ int WALBOSS_ChooseAttack(Instance *instance, MonsterIR *enemy)
 
     return attackIndex;
 }
-#endif
 
 int WALBOSS_ShouldIAttack(Instance *instance, MonsterIR *enemy, int attack)
 {

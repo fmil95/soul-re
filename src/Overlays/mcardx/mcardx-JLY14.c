@@ -842,10 +842,6 @@ int func_880012E8(mcmenu_t *mcmenu, int nfiles, int index, char *title, char *su
 	return index;
 }
 
-// differs only in register allocation and some instruction scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/mcardx/mcardx-JLY14", func_880013DC);
-#else
 int func_880013DC(mcmenu_t *mcmenu, int index, int load)
 {
 	char title[32];
@@ -864,8 +860,12 @@ int func_880013DC(mcmenu_t *mcmenu, int index, int load)
 
 	if ((status != mcmenu->state.status) && (status < mcard_status_ready))
 	{
+		mcmenu_fsm_entry_t *fsmEntry;
+
+		fsmEntry = &D_880057AC[status];
+
 		mcmenu->state.status = status;
-		mcmenu->state.fsm    = D_880057AC[status].fsm;
+		mcmenu->state.fsm    = fsmEntry->fsm;
 
 		index = -1;
 	}
@@ -1100,8 +1100,6 @@ again:
 
 		func_880022DC(mcmenu->params.buffer, title);
 
-		index = -1;
-
 		memcard_save(mcmenu->opaque);
 
 		func_88000F10(mcmenu->mcard, dir->name, mcmenu->params.nblocks, mcmenu->params.buffer, mcmenu->params.nbytes);
@@ -1110,6 +1108,8 @@ again:
 		memcard_item(mcmenu->opaque, NULL, 0, 0, localstr_get(LOCALSTR_do_not_remove_card));
 
 		gt->gameFlags |= 0x20000800;
+
+		index = -1;
 
 		mcmenu->state.fsm = fsm_saving;
 		break;
@@ -1124,7 +1124,6 @@ again:
 
 	return index;
 }
-#endif
 
 int func_88001D50(mcmenu_t *mcmenu, int index)
 {

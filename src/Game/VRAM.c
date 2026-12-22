@@ -402,9 +402,6 @@ int VRAM_InsertFreeVram(short x, short y, short w, short h, short flags)
     return 1;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/VRAM", VRAM_CheckVramSlot);
-#else
 BlockVramEntry *VRAM_CheckVramSlot(short *x, short *y, short w, short h, short type, short startY)
 {
     BlockVramEntry *vblock;
@@ -438,7 +435,15 @@ BlockVramEntry *VRAM_CheckVramSlot(short *x, short *y, short w, short h, short t
         {
             int newx;
 
-            if (((vblock->w - w) == bestWDiff) && ((vblock->h - h) >= bestHDiff))
+            if ((vblock->w - w) != bestWDiff)
+            {
+                offset = 0;
+            }
+            else if ((vblock->h - h) < bestHDiff)
+            {
+                offset = 0;
+            }
+            else
             {
                 continue;
             }
@@ -508,14 +513,15 @@ BlockVramEntry *VRAM_CheckVramSlot(short *x, short *y, short w, short h, short t
 
     if (fits == 0)
     {
+        offset = bestOffset;
         vblock = bestBlock;
 
-        if (bestOffset != 0)
+        if (offset != 0)
         {
-            VRAM_InsertFreeVram(vblock->x, vblock->y, bestOffset, vblock->h, vblock->flags);
+            VRAM_InsertFreeVram(vblock->x, vblock->y, offset, vblock->h, vblock->flags);
 
-            vblock->x += bestOffset;
-            vblock->w -= bestOffset;
+            vblock->x += offset;
+            vblock->w -= offset;
         }
     }
 
@@ -574,7 +580,6 @@ BlockVramEntry *VRAM_CheckVramSlot(short *x, short *y, short w, short h, short t
 
     return vblock;
 }
-#endif
 
 void VRAM_ClearVramBlock(BlockVramEntry *block)
 {
@@ -642,33 +647,28 @@ void AdjustVramCoordsObject(int oldx, int oldy, int newx, int newy, Object *obje
 }
 #endif
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/VRAM", VRAM_InsertionSort);
-#else
 BlockVramEntry *VRAM_InsertionSort(BlockVramEntry *rootNode, BlockVramEntry *newBlock, int pack_type)
 {
     BlockVramEntry *prev;
     BlockVramEntry *next;
 
     prev = NULL;
+    next = rootNode;
 
     if (pack_type == 0)
     {
-        for (next = rootNode; next != NULL; next = next->next)
+        while ((next != NULL) && (newBlock->area < next->area))
         {
-            if (newBlock->area >= next->area)
-            {
-                break;
-            }
-
             prev = next;
+            next = next->next;
         }
     }
     else
     {
-        for (; (next != NULL) && ((newBlock->w < next->w) || ((newBlock->w == next->w) && (newBlock->h < next->h))); next = next->next)
+        while ((next != NULL) && ((newBlock->w < next->w) || ((newBlock->w == next->w) && (newBlock->h < next->h))))
         {
             prev = next;
+            next = next->next;
         }
     }
 
@@ -687,7 +687,6 @@ BlockVramEntry *VRAM_InsertionSort(BlockVramEntry *rootNode, BlockVramEntry *new
 
     return rootNode;
 }
-#endif
 
 void VRAM_ClearVram()
 {
@@ -702,9 +701,6 @@ void VRAM_ClearVram()
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/VRAM", VRAM_RearrangeVramsLayer);
-#else
 #define VRAM_NEW_X(block) (((short *)&(block)->ID)[0]) 
 #define VRAM_NEW_Y(block) (((short *)&(block)->ID)[1]) 
 #define VRAM_BLOCK_ADDED 5 
@@ -728,9 +724,9 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
     int clearedWithAdd;     // not from debug symbols
     int type;               // not from debug symbols
 
-    numBlocks = 0;
-
     result = NULL;
+
+    numBlocks = 0;
 
     if ((gameTrackerX.gameFlags & 0x8000000))
     {
@@ -739,9 +735,15 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
 
     for (vblock = usedVramBlocks; vblock != NULL; vblock = vblock->next)
     {
-        if (((whichLayer == 0) && (vblock->y < 256)) || ((whichLayer != 0) && (vblock->y >= 256)))
+        if ((whichLayer == 0) && (vblock->y < 256))
         {
-            savedVramBlocksPTR[numBlocks] =  vblock;
+            savedVramBlocksPTR[numBlocks] = vblock;
+            savedVramBlocks[numBlocks++]  = *vblock;
+        }
+
+        if ((whichLayer != 0) && (vblock->y >= 256))
+        {
+            savedVramBlocksPTR[numBlocks] = vblock;
             savedVramBlocks[numBlocks++]  = *vblock;
         }
     }
@@ -750,19 +752,23 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
     {
         int startY;
 
-        vramLoc.x = 512;
-        vramLoc.w = 512;
-        vramLoc.h = 256;
-
         if (whichLayer == 0)
         {
+            vramLoc.x = 512;
             vramLoc.y = 0;
-            startY    = 0;
+            vramLoc.w = 512;
+            vramLoc.h = 256;
+
+            startY = vramLoc.y;
         }
         else
         {
+            vramLoc.x = 512;
             vramLoc.y = 256;
-            startY    = 256;
+            vramLoc.w = 512;
+            vramLoc.h = 256;
+
+            startY = vramLoc.y;
         }
 
         do
@@ -770,13 +776,13 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
             while (CheckVolatile(gameTrackerX.drawTimerReturn) != 0);
         } while (CheckVolatile(gameTrackerX.reqDisp) != 0);
 
-        cleared = 0;
-
-        sortedBlocks = NULL;
-
         dispYPos = VRAM_GetDispPage();
 
         MoveImage(&vramLoc, 0, dispYPos);
+
+        cleared = 0;
+
+        sortedBlocks = NULL;
 
         DrawSync(0);
 
@@ -792,18 +798,18 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
 
         if (AddX != NULL)
         {
-            savedVramBlocksPTR[numBlocks] = VRAM_CheckVramSlot(AddX, AddY, AddW, AddH, AddType, AddStartY);
-            savedVramBlocks[numBlocks]    = *savedVramBlocksPTR[numBlocks];
+            vblock = VRAM_CheckVramSlot(AddX, AddY, AddW, AddH, AddType, AddStartY);
 
-            curBlock = &savedVramBlocks[numBlocks];
+            savedVramBlocksPTR[numBlocks] = vblock;
+            savedVramBlocks[numBlocks]    = *vblock;
 
-            VRAM_ClearVramBlock(savedVramBlocksPTR[numBlocks++]);
+            VRAM_ClearVramBlock(savedVramBlocksPTR[numBlocks]);
 
-            curBlock->next = NULL;
-            curBlock->type = VRAM_BLOCK_ADDED;
-            curBlock->area = curBlock->w * curBlock->h;
+            savedVramBlocks[numBlocks].next = NULL;
+            savedVramBlocks[numBlocks].type = VRAM_BLOCK_ADDED;
+            savedVramBlocks[numBlocks].area = savedVramBlocks[numBlocks].w * savedVramBlocks[numBlocks].h;
 
-            sortedBlocks = VRAM_InsertionSort(sortedBlocks, curBlock, 0);
+            sortedBlocks = VRAM_InsertionSort(sortedBlocks, &savedVramBlocks[numBlocks++], 0);
         }
 
         clearedWithAdd = 0;
@@ -816,6 +822,9 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
 
             for (curBlock = sortedBlocks; curBlock != NULL; curBlock = curBlock->next)
             {
+                short newX; // not from debug symbols
+                short newY; // not from debug symbols
+
                 if (curBlock->type == VRAM_BLOCK_ADDED)
                 {
                     if (clearedWithAdd == 1)
@@ -893,17 +902,22 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
                     vblock->udata = curBlock->udata;
                 }
 
-                VRAM_NEW_X(curBlock) = x;
-                VRAM_NEW_Y(curBlock) = y;
+                newX = x;
+                newY = y;
+
+                VRAM_NEW_X(curBlock) = newX;
+                VRAM_NEW_Y(curBlock) = newY;
             }
         } while (fitted == 0);
 
         for (curBlock = sortedBlocks; curBlock != NULL; curBlock = curBlock->next)
         {
-            vramLoc.x = curBlock->x - 512;
+            vramLoc.x = curBlock->x;
             vramLoc.y = curBlock->y;
             vramLoc.w = curBlock->w;
             vramLoc.h = curBlock->h;
+
+            vramLoc.x -= 512;
 
             if (whichLayer == 0)
             {
@@ -911,7 +925,7 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
             }
             else
             {
-                vramLoc.y += dispYPos - 256;
+                vramLoc.y += (short)(dispYPos - 256);
             }
 
             x = VRAM_NEW_X(curBlock);
@@ -926,6 +940,8 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
 
             switch (curBlock->type)
             {
+            case 1:
+                break;
             case 2:
                 AdjustVramCoordsObject(curBlock->x, curBlock->y, x, y, curBlock->udata.streamObject->object);
                 break;
@@ -950,7 +966,6 @@ BlockVramEntry *VRAM_RearrangeVramsLayer(int whichLayer, short *AddX, short *Add
 
     return result;
 }
-#endif
 
 void VRAM_TransferBufferToVram(void *dataPtr, long dataSize, short status, void *data1, void *data2)
 {

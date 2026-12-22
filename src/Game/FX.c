@@ -472,10 +472,6 @@ long _FX_DoLighting(MFace *mface)
     return color;
 }
 
-// Fairly close, but it has a variety of issues (95.51%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/FX", _FX_BuildSegmentedSplinters);
-#else
 short identityMatrix[3][3]; // TODO: this matrix should be externed via MATH3D 
 void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *vel, SVECTOR *accl, FXSplinter *splintDef, FXTracker *fxTracker, void (*fxSetup)(), void (*fxProcess)(), short shardFlags)
 {
@@ -562,6 +558,8 @@ void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *v
         
         seg0 = seg2;
         
+        curVel = &veloc[seg0]; 
+
         if (matIdx[seg0] == 0xFF)
         {
             if (lastFxMat < 60)
@@ -586,7 +584,39 @@ void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *v
                 offset.y = instance->matrix[seg0].t[1];
                 offset.z = instance->matrix[seg0].t[2];
                 
-                SUB_SVEC(SVector, &offset, SVector, &offset, Vector, &Center);
+                {
+                short _x0;   // not from decls.h
+                short _y0; 
+                short _z0;
+                short _x1; 
+                short _y1; 
+                short _z1;
+                SVector *_v;
+                SVector *_v0; // not from decls.h
+                Vector *_v1;
+
+                _v1 = NULL; 
+
+                _v0 = &offset;
+                _v1 = &Center;
+                _v  = &offset;
+
+                _x0 = _v0->x;
+                _y0 = _v0->y;
+                _z0 = _v0->z;
+
+                _x1 = _v1->x;
+                _y1 = _v1->y;
+                _z1 = _v1->z;
+
+                _x0 -= _x1;
+                _y0 -= _y1;
+                _z0 -= _z1;
+
+                _v->x = _x0;
+                _v->y = _y0;
+                _v->z = _z0;
+                }
                 
                 MATH3D_Normalize((Normal *)&offset);
                 
@@ -621,14 +651,12 @@ void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *v
                     veloc[j].z = (offset.z * ((rand() % 8) + 46)) >> 12;
                 }
                 
-                curVel = &veloc[lastFxMat];
-                
-                if (curVel->z < 0)
+                if (veloc[lastFxMat].z < 0)
                 {
-                    curVel->z = 0;
+                    veloc[lastFxMat].z = 0;
                 }
                 
-                lastFxMat++;
+                curVel = &veloc[lastFxMat++];
             }
             else
             {
@@ -683,7 +711,39 @@ void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *v
                 fxPrim->position.y = fxMatrix->lwTransform.t[1];
                 fxPrim->position.z = fxMatrix->lwTransform.t[2];
                 
-                SUB_SVEC(SVector, &offset, Position, &fxPrim->position, Vector, &Center);
+                {
+                short _x0; 
+                short _y0; 
+                short _z0;
+                short _x1; 
+                short _y1; 
+                short _z1;
+                SVector *_v; // not from decls.h
+                Position *_v0;
+                Vector *_v1;
+
+                _v1 = NULL; 
+
+                _v0 = &fxPrim->position;
+                _v1 = &Center;
+                _v  = &offset;
+
+                _x0 = _v0->x;
+                _y0 = _v0->y;
+                _z0 = _v0->z;
+
+                _x1 = _v1->x;
+                _y1 = _v1->y;
+                _z1 = _v1->z;
+
+                _x0 -= _x1;
+                _y0 -= _y1;
+                _z0 -= _z1;
+
+                _v->x = _x0;
+                _v->y = _y0;
+                _v->z = _z0;
+                }
                 
                 fxPrim->v0.x = vertex0->x - offset.x;
                 fxPrim->v0.y = vertex0->y - offset.y;
@@ -814,7 +874,6 @@ void _FX_BuildSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *v
         }
     }
 }
-#endif
 
 void _FX_BuildNonSegmentedSplinters(Instance *instance, SVECTOR *center, SVECTOR *vel, SVECTOR *accl, FXSplinter *splintDef, FXTracker *fxTracker, void (*fxSetup)(), void (*fxProcess)(), short shardFlags)
 {

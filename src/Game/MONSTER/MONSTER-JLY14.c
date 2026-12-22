@@ -3095,10 +3095,6 @@ int MONSTER_CalcDamageIntensity(int hp, int maxHp)
     return ((maxHp - hp) * 256) / maxHp;
 }
 
-// Near match, has regswap where the tmp local is compared (99.74%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/MONSTER/MONSTER-JLY14", MONSTER_ProcessClosestVerts);
-#else
 void MONSTER_ProcessClosestVerts(Instance *instance, SVector *location, void (*processVert_cb)(), void *cb_data)
 {
     int i;
@@ -3144,24 +3140,19 @@ void MONSTER_ProcessClosestVerts(Instance *instance, SVector *location, void (*p
                 
                 tmp = abs(tmp);
                 
-                dist = (dist <= tmp) ? tmp : dist;
+                dist = MAX(dist, tmp);
                 
-                tmp  = modelVertex->vertex.z;
-                tmp -= locVec.z;
+                tmp = modelVertex->vertex.z - locVec.z;
                 
                 tmp = abs(tmp);
                 
-                if (tmp < dist)
-                {
-                    tmp = dist;
-                }
+                tmp = (dist <= tmp) ? tmp : dist;
                 
                 processVert_cb(instance, modelVertex - vertexList, i, tmp, cb_data);
             }
         }
     }
 }
-#endif
 
 void ProcessBloodyMess(Instance *instance, int vertidx, int segidx, int dist, void *cb_data)
 {

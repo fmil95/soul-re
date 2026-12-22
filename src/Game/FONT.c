@@ -297,10 +297,6 @@ long FONT_Get2DImageIndex(unsigned char c)
     return fontTransTable[c];
 }
 
-// Worst match ever. Works but barely (78.98%) 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/FONT", drawChar2DPoly);
-#else
 void drawChar2DPoly(long fpi, long x, long y)
 {
     unsigned long **drawOT;  
@@ -320,7 +316,9 @@ void drawChar2DPoly(long fpi, long x, long y)
     int u2;                    
     int v2;                    
     int u3;                
-    int v3;                     
+    int v3;
+    int holdu;
+    int holdv;
     
     u = (signed char)fontPos[fpi].x;
 
@@ -328,77 +326,84 @@ void drawChar2DPoly(long fpi, long x, long y)
     {
         u = -u;
     }
-    
-    xl = x;
-    
+
     v = (signed char)fontPos[fpi].y;
 
     if (v < 0)
     {
         v = -v;
     }
-    
+
     u0 = u + fontTracker.font_vramU;
-    u2 = u0;
-    
-    drawOT = gameTrackerX.drawOT;
-    
     v0 = v + fontTracker.font_vramV;
-    
+
+    drawOT = gameTrackerX.drawOT;
+
     w = ABS((signed char)fontPos[fpi].w);
-    
+
+    xl = x;
+
     u1 = u0 + w;
     v1 = v0;
-    
+
+    u2 = u0;
+
     h = ABS((signed char)fontPos[fpi].h);
-    
-    v2 = v1 + h;
-    
+
+    v2 = v0 + h;
+
     u3 = u1;
     v3 = v2;
-    
+
     xr = xl + w;
-    
-    h -= 12;
-    
-    yt = y - h;
-    yb = y + 12;
-    
+
+    yt = (y + 12) - h;
+    yb =  y + 12;
+
     textPoly = (POLY_FT4 *)gameTrackerX.primPool->nextPrim;
-    
+
     if ((signed char)fontPos[fpi].h < 0)
     {
-        v0 = v3;
-        v2 = v1;
-        
-        v1 = v0;
-        v3 = v2;
-    }
-    
-    if ((signed char)fontPos[fpi].w < 0)
-    {
-        int holdu;                 
-        int holdv;              
-        
         holdu = u0;
         holdv = v0;
-        
+
+        u0 = u2;
+        v0 = v2;
+
+        u2 = holdu;
+        v2 = holdv;
+
+        holdu = u1;
+        holdv = v1;
+
+        u1 = u3;
+        v1 = v3;
+
+        u3 = holdu;
+        v3 = holdv;
+    }
+
+    if ((signed char)fontPos[fpi].w < 0)
+    {
+        holdu = u0;
+        holdv = v0;
+
         u0 = u1;
         v0 = v1;
-        
+
         u1 = holdu;
         v1 = holdv;
-        
+
         holdu = u3;
         holdv = v3;
-        
+
         u3 = u2;
         v3 = v2;
-        
+
         u2 = holdu;
         v2 = holdv;
     }
-    
+
     setPolyFT4(textPoly);
     
     if (fontTracker.color_local == 0)
@@ -407,11 +412,14 @@ void drawChar2DPoly(long fpi, long x, long y)
     }
     else
     {
-        font_color_t *color; 
-        
-        textPoly->code = 44;
-        
+        font_color_t *color;
+        int code; // not from decls.h
+
+        code = 44;
+
         color = &the_font_color_table[(int)fontTracker.color_local];
+
+        textPoly->code = code;
         
         setRGB0(textPoly, color->r, color->g, color->b);
     }
@@ -450,9 +458,10 @@ void drawChar2DPoly(long fpi, long x, long y)
     *(int *)textPoly = getaddr(drawOT) | 0x9000000;
     *(int *)drawOT   = (intptr_t)textPoly & 0xFFFFFF;
     
-    gameTrackerX.primPool->nextPrim = (unsigned long *)(textPoly + 1);
+    textPoly++;
+
+    gameTrackerX.primPool->nextPrim = (unsigned long *)textPoly;
 }
-#endif
 
 void FONT_DrawChar2D(unsigned char c, long x, long y)
 {
@@ -566,10 +575,6 @@ void FONT_DrawChar2D(unsigned char c, long x, long y)
     }
 }
 
-// Weak match, code should be equivalent though (87.47%) 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/FONT", FONT_CharSpacing);
-#else
 long FONT_CharSpacing(char c, long fontXSize)
 {
     long index;
@@ -580,55 +585,71 @@ long FONT_CharSpacing(char c, long fontXSize)
     char i1;
     char i2;
     char i3;
-    
+
     if (c != ' ')
     {
         index = FONT_Get2DImageIndex(c);
-        
+
         if (index != -1)
         {
             int holdw;
             int holdw2;
-        
-            i1 = (signed char)charMap[index][0];
-            i2 = (signed char)charMap[index][1];
-                
-            w2 = i1;
-                
-            i3 = (signed char)charMap[index][2];
-                
-            holdw = abs((signed char)fontPos[(signed char)w2].w);
-                
-            if ((signed char)fontPos[(signed char)w2].x < 0)
+
+            i1 = charMap[index][0];
+            i2 = charMap[index][1];
+            i3 = charMap[index][2];
+
+            holdw2 = (signed char)fontPos[(signed char)i1].w;
+
+            if (holdw2 < 0)
             {
-                holdw = (signed char)fontPos[(signed char)w2].h;
+                holdw2 = -holdw2;
             }
-            
+
+            if ((signed char)fontPos[(signed char)i1].x < 0)
+            {
+                holdw = (signed char)fontPos[(signed char)i1].h;
+            }
+            else
+            {
+                holdw = holdw2;
+            }
+
             w1 = 8;
-                
+
             if ((signed char)i1 >= 0)
             {
                 w1 = holdw;
             }
-                
-            holdw2 = abs((signed char)fontPos[(signed char)i2].w);
-            
+
+            holdw = (signed char)fontPos[(signed char)i2].w;
+
+            if (holdw < 0)
+            {
+                holdw = -holdw;
+            }
+
             w2 = w1;
-                
+
             if ((signed char)i2 >= 0)
             {
-                w2 = holdw2;
+                w2 = holdw;
             }
-                
-            holdw2 = abs((signed char)fontPos[(signed char)i3].w);
-            
+
+            holdw = (signed char)fontPos[(signed char)i3].w;
+
+            if (holdw < 0)
+            {
+                holdw = -holdw;
+            }
+
             w3 = w1;
-                
+
             if ((signed char)i3 >= 0)
             {
-                w3 = holdw2;
+                w3 = holdw;
             }
-                
+
             if (w2 < w1)
             {
                 if (w3 < w1)
@@ -648,14 +669,13 @@ long FONT_CharSpacing(char c, long fontXSize)
             {
                 w = w3;
             }
-                
+
             return w + 1;
         }
     }
-    
+
     return fontXSize;
 }
-#endif
 
 void FONT_AddCharToBuffer(char c, long x, long y)
 {
@@ -769,26 +789,17 @@ void FONT_SetCursor(short x, short y)
     fontTracker.font_ypos = y;
 }
 
-// Close match, only a few instructions reordered at the start (96.44%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/FONT", FONT_VaReallyPrint);
-#else
 void FONT_VaReallyPrint(char *fmt, void *ap)
 {
     char *p;
     long *xpos;
     long *ypos;
-    short tabWidth;  // not from decls.h
-    long spaceWidth; // not from decls.h
-    long fontXSize;  // not from decls.h
+    short spaceWidth; // not from decls.h
 
     (void)ap;
 
-    fontXSize = 8 * 65536;
-    
     spaceWidth = 8;
-    tabWidth   = 32;
-    
+
     xpos = &fontTracker.font_xpos;
     ypos = &fontTracker.font_ypos;
 
@@ -823,7 +834,7 @@ void FONT_VaReallyPrint(char *fmt, void *ap)
         }
         else if (*p == '\t')
         {
-            *xpos += tabWidth;
+            *xpos += spaceWidth * 4;
         } 
         else if ((*p == ' ') || (*p == '_')) 
         {
@@ -833,11 +844,10 @@ void FONT_VaReallyPrint(char *fmt, void *ap)
         {
             FONT_AddCharToBuffer(*p, *xpos, *ypos);
             
-            *xpos += FONT_CharSpacing(*p, fontXSize >> 16);
+            *xpos += FONT_CharSpacing(*p, spaceWidth);
         }
     }
 }
-#endif
 
 void FONT_FontPrintCentered(char *text, long y)
 {

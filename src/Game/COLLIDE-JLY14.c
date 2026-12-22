@@ -548,10 +548,6 @@ TFace *COLLIDE_PointAndTerrain(Terrain *terrain, PCollideInfo *pcollideInfo, LCo
     return COLLIDE_PointAndTerrainFunc(terrain, pcollideInfo, 0, NULL, 0, 0, lcol);
 }
 
-// Has scheduling diffs for a couple of flag stores and the first for loop (99.85%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/COLLIDE-JLY14", COLLIDE_PointAndTerrainFunc);
-#else
 TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo, int Flags, short *Backface_Flag, long ignoreAttr, long acceptAttr, LCollideInfo *lcolinfo)
 {
     PandTScratch *CSpad; 
@@ -561,7 +557,6 @@ TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo,
     SVector *NewPos;    
     SVector *OldPos;   
     Instance *instance;
-    Vector *dpv; // not from decls.h
 
     CSpad = (PandTScratch*)getScratchAddr(12);
 
@@ -572,12 +567,13 @@ TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo,
 
     instance = pCollideInfo->instance;
 
-    CSpad->flags         = Flags;
+    CSpad->ignore_attr = ignoreAttr;
+    
     CSpad->backface_flag = Backface_Flag;
+    CSpad->flags         = Flags;
 
     CSpad->slack = 0;
 
-    CSpad->ignore_attr = ignoreAttr;
     CSpad->accept_attr = acceptAttr;
     
     CSpad->normalList = (short*)terrain->normalList;
@@ -616,8 +612,14 @@ TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo,
     for (curTree = 0; curTree < terrain->numBSPTrees; curTree++)
     {
         BSPTree *bsp; 
+        Vector *dpv;         // not from decls.h
+        SVector *spadNewPos; // not from decls.h
+        SVector *spadOldPos; // not from decls.h
 
         bsp = &terrain->BSPTreeArray[curTree];
+
+        spadNewPos = &CSpad->newPos;
+        spadOldPos = &CSpad->oldPos;
 
         dpv = &CSpad->dpv;
         
@@ -661,8 +663,63 @@ TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo,
             continue;
         }
 
-        SUB_SVEC(SVector, &CSpad->newPos, SVector, &CSpad->newPos, Position, &bsp->globalOffset);
-        SUB_SVEC(SVector, &CSpad->oldPos, SVector, &CSpad->oldPos, Position, &bsp->globalOffset);
+        {
+        short _x0;
+        short _y0; 
+        short _z0;
+        short _x1; 
+        short _y1; 
+        short _z1;
+        //SVector *_v; // unused
+        Position *_v1; 
+
+        _v1 = &bsp->globalOffset;
+
+        _x0 = CSpad->newPos.x;
+        _y0 = spadNewPos->y;
+        _z0 = spadNewPos->z;
+
+        _x1 = _v1->x;
+        _y1 = _v1->y;
+        _z1 = _v1->z;
+
+        _x0 -= _x1;
+        _y0 -= _y1;
+        _z0 -= _z1;
+
+        CSpad->newPos.x = _x0;
+        spadNewPos->y   = _y0;
+        spadNewPos->z   = _z0;
+        }
+
+        {
+        short _x0;
+        short _y0; 
+        short _z0;
+        short _x1; 
+        short _y1; 
+        short _z1;
+        //SVector *_v; // unused
+        Position *_v1; 
+
+        _v1 = &bsp->globalOffset;
+
+        _x0 = CSpad->oldPos.x;
+        _y0 = spadOldPos->y;
+        _z0 = spadOldPos->z;
+
+        _x1 = _v1->x;
+        _y1 = _v1->y;
+        _z1 = _v1->z;
+
+        _x0 -= _x1;
+        _y0 -= _y1;
+        _z0 -= _z1;
+
+        CSpad->oldPos.x = _x0;
+        spadOldPos->y   = _y0;
+        spadOldPos->z   = _z0;
+        }
 
         CSpad->posMatrix.m[0][0] = CSpad->newPos.x;
         CSpad->posMatrix.m[0][1] = CSpad->newPos.y;
@@ -937,7 +994,6 @@ TFace *COLLIDE_PointAndTerrainFunc(Terrain *terrain, PCollideInfo *pCollideInfo,
 
     return CSpad->result;
 }
-#endif
 
 int COLLIDE_PointAndHFace(SVector *newPos, SVector *oldPos, HFace *hface, Model *model, SVector *hfNormal)
 {
