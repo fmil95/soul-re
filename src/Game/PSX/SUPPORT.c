@@ -28,10 +28,6 @@ int sprintf(char *str, const char *format, ...)
     return vsprintf(str, format, ap);
 }
 
-// Near match, but has $s1 and $s3 registers swapped (98.17%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/PSX/SUPPORT", vsprintf);
-#else 
 // int vsprintf(char *str, char *format, void *arg)
 int vsprintf(char *str, const char *format, va_list arg)
 {
@@ -123,34 +119,38 @@ int vsprintf(char *str, const char *format, va_list arg)
         
         ts_len = strlen(temp_str);
         
-        if ((fsize != 0) && (ts_len < fsize)) 
+        if (fsize == 0)
         {
-            if (left_just != 0) 
-            {
-                strcpy(&str[scopy], temp_str);
-                scopy += ts_len;
-                
-                memset(&str[scopy], pad, fsize - ts_len);
-                scopy += fsize - ts_len;
-                
-                continue;
-            } 
-            else
-            {
-                memset(&str[scopy], pad, fsize - ts_len);
-                scopy += fsize - ts_len;
-            }
-        } 
+            strcpy(&str[scopy], temp_str);
+            scopy += ts_len;
+        }
+        else if (ts_len >= fsize)
+        {
+            strcpy(&str[scopy], temp_str);
+            scopy += ts_len;
+        }
+        else if (left_just != 0)
+        {
+            strcpy(&str[scopy], temp_str);
+            scopy += ts_len;
 
-        strcpy(&str[scopy], temp_str);
-        scopy += ts_len;
+            memset(&str[scopy], pad, fsize - ts_len);
+            scopy += fsize - ts_len;
+        }
+        else
+        {
+            memset(&str[scopy], pad, fsize - ts_len);
+            scopy += fsize - ts_len;
+
+            strcpy(&str[scopy], temp_str);
+            scopy += ts_len;
+        }
     }
     
     str[scopy] = 0;
     
     return scopy;
 }
-#endif
 
 //char *my_itoa(unsigned long value, char *str, int radix)
 char *my_itoa(int value, char *str, int base)

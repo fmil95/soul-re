@@ -1004,9 +1004,6 @@ void KAIN_Idle(Instance *instance)
     }
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Overlays/kain/kain", KAIN_CombatEntry);
-#else
 void KAIN_CombatEntry(Instance *instance)
 {
     MonsterVars *mv; // not from debug symbols
@@ -1015,6 +1012,7 @@ void KAIN_CombatEntry(Instance *instance)
     KainAttributes *attrs; // not from debug symbols
     short numHits; // not from debug symbols
     int maxHits; // not from debug symbols
+    int hits; // not from debug symbols
     int timeToBolt; // not from debug symbols
 
     mv = (MonsterVars *)instance->extraData;
@@ -1033,13 +1031,20 @@ void KAIN_CombatEntry(Instance *instance)
         numHits = vars->numHits;
         maxHits = attrs->maxHits;
 
-        if (!(mv->auxFlags & 0x10))
+        hits = numHits;
+
+        if (hits >= maxHits) 
         {
-            timeToBolt = attrs->timeToBolt[numHits + maxHits] * 33;
+            hits = maxHits - 1;
+        }
+
+        if (mv->auxFlags & 0x10)
+        {
+            timeToBolt = attrs->timeToBolt[numHits]           * 33;
         }
         else
         {
-            timeToBolt = attrs->timeToBolt[numHits] * 33;
+            timeToBolt = attrs->timeToBolt[numHits + maxHits] * 33;
         }
 
         vars->timer = MON_GetTime(instance) + timeToBolt;
@@ -1058,7 +1063,6 @@ void KAIN_CombatEntry(Instance *instance)
         vars->soundHandle = SOUND_Play3dSound(&instance->position, 398, -200, 30, 32000);
     }
 }
-#endif
 
 void KAIN_Combat(Instance *instance)
 {

@@ -4427,10 +4427,6 @@ void CAMERA_UpdateFocusRotationX(Camera *camera, Instance *focusInstance)
     }
 }
 
-// Near match, but has regswap when offset XYZ is assigned to normal XYZ (99.73%)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/CAMERA-JLY14", CAMERA_FollowPlayerTilt);
-#else
 void CAMERA_FollowPlayerTilt(Camera *camera, Instance *focusInstance)
 {
     int speed;              
@@ -4464,12 +4460,20 @@ void CAMERA_FollowPlayerTilt(Camera *camera, Instance *focusInstance)
     {
         SVector offset; 
         Normal normal; 
+        int z; // not from decls.h
 
         CAMERA_CalcFocusOffsetForSwim(&offset, camera);
 
         normal.x = offset.x;
-        normal.z = offset.z;
         normal.y = offset.y;
+        normal.z = offset.z;
+
+        z = normal.z;
+
+        if (z < 0) 
+        {
+            z = 0;
+        }
 
         camera->targetTilt = CAMERA_CalcTilt(&normal, camera->targetFocusRotation.z) + 1024;
         camera->targetTilt = *(volatile short *)&camera->targetTilt - 128; // TODO: the volatile keyword wasn't likely used here 
@@ -4510,7 +4514,6 @@ void CAMERA_FollowPlayerTilt(Camera *camera, Instance *focusInstance)
 
     camera->tfaceTilt = camera->tilt & 0xFFF;
 }
-#endif
 
 void CAMERA_FollowGoBehindPlayerWithTimer(Camera *camera)
 {

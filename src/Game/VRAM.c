@@ -591,10 +591,6 @@ void VRAM_ClearVramBlock(BlockVramEntry *block)
     }
 }
 
-// Weak match. This one is for the permuter (83% match)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/VRAM", AdjustVramCoordsObject);
-#else
 void AdjustVramCoordsObject(int oldx, int oldy, int newx, int newy, Object *object)
 {
     TextureMT3 *texture;
@@ -620,24 +616,28 @@ void AdjustVramCoordsObject(int oldx, int oldy, int newx, int newy, Object *obje
         {
             for (texture = model->startTextures; texture < model->endTextures; texture++)
             {
-                oldclutxoffset = (newx & ~0xF) + (((texture->clut & 0x3F) << 4) - (oldx & ~0xF));
-                oldclutyoffset =  newy         +  ((texture->clut         >> 6) -  oldy);
+                int shift; // not from decls.h
 
-                newclut  = getClut(oldclutxoffset, oldclutyoffset);
-                newtpage = texture->tpage;
+                oldclutxoffset = ((texture->clut & 0x3F) << 4) - (oldx & ~0xF);
+                oldclutyoffset =  (texture->clut         >> 6) -  oldy;
 
-                oldtpagexoffset = (newx & ~0x3F) + (((newtpage & 0xF)  << 6) - (oldx & ~0x3F));
-                oldtpageyoffset =  newy          + (((newtpage & 0x10) << 4) - (oldy & ~0xFF));
+                newclut = getClut((newx & ~0xF) + oldclutxoffset, newy + oldclutyoffset);
+
+                oldtpagexoffset = (newx & ~0x3F) + (((texture->tpage & 0xF)  << 6) - (oldx & ~0x3F));
+                oldtpageyoffset =  newy          + (((texture->tpage & 0x10) << 4) - (oldy & ~0xFF));
+
+                newtpage  = texture->tpage & 0x1E0;
+                newtpage |= getTPage(0, 0, oldtpagexoffset, oldtpageyoffset);
+
+                shift = 2 - ((texture->tpage >> 7) & 0x3);
 
                 texture->v0 += diffy;
-                texture->v2 += diffy;
                 texture->v1 += diffy;
+                texture->v2 += diffy;
 
-                texture->u0 += diffx << (2 - ((newtpage >> 7) & 0x3));
-                texture->u1 += diffx << (2 - ((newtpage >> 7) & 0x3));
-                texture->u2 += diffx << (2 - ((newtpage >> 7) & 0x3));
-
-                newtpage = (newtpage & 0x1E0) | getTPage(0, 0, oldtpagexoffset, oldtpageyoffset);
+                texture->u0 += diffx << shift;
+                texture->u1 += diffx << shift;
+                texture->u2 += diffx << shift;
 
                 texture->tpage = newtpage;
                 texture->clut  = newclut;
@@ -645,7 +645,6 @@ void AdjustVramCoordsObject(int oldx, int oldy, int newx, int newy, Object *obje
         }
     }
 }
-#endif
 
 BlockVramEntry *VRAM_InsertionSort(BlockVramEntry *rootNode, BlockVramEntry *newBlock, int pack_type)
 {

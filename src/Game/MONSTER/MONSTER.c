@@ -2091,9 +2091,6 @@ void MON_PursueEntry(Instance *instance)
     mv->mvFlags &= ~0x20000;
 }
 
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/Game/MONSTER/MONSTER", MON_Pursue);
-#else
 void MON_Pursue(Instance *instance)
 {
     MonsterVars *mv; 
@@ -2281,6 +2278,7 @@ void MON_Pursue(Instance *instance)
         case 3:
             if (mv->subAttr->combatAttributes->combatRange < mv->enemy->distance)
             {
+                state = MONSTER_STATE_COMBAT; 
                 state = MONSTER_STATE_IDLE;
             }
             else
@@ -2288,6 +2286,7 @@ void MON_Pursue(Instance *instance)
                 state = MONSTER_STATE_COMBAT;
             }
 
+            do {} while (0); // garbage code for reordering
             break;
         }
 
@@ -2308,7 +2307,6 @@ void MON_Pursue(Instance *instance)
         }
     }
 }
-#endif
 
 void MON_WanderEntry(Instance *instance)
 {
